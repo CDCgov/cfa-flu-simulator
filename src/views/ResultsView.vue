@@ -163,7 +163,7 @@ function buildAreaSections(
       color: "#f59e0b",
       opacity: 0.15,
       label: `Day ${Math.round(params.community_start)}–${Math.round(end)}`,
-      description: "Contact-pattern interventions",
+      description: "Changes in social contact",
       legend,
       inlineLabelStyle: SECTION_LABEL_STYLE,
       inlineDescriptionStyle: SECTION_LABEL_STYLE,
@@ -219,7 +219,7 @@ const subtitle = computed(() => {
   const active: string[] = [];
   if (params.vaccine_enabled) active.push("vaccination");
   if (params.antivirals_enabled) active.push("antivirals");
-  if (params.community_enabled) active.push("contact-pattern interventions");
+  if (params.community_enabled) active.push("changes in social contact");
   const pop = formatDoses(params.population);
   if (active.length === 0) {
     return `Baseline scenario: population ${pop} over ${params.days} days`;
