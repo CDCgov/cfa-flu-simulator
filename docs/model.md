@@ -334,7 +334,3 @@ See the base model description above.
     - [Uyeki et al. 2024](https://pubmed.ncbi.nlm.nih.gov/37983025/)
 - Changes in social contact
     - [Qualls et al. 2017](http://dx.doi.org/10.15585/mmwr.rr6601a1)
-- Viral characteristics presets
-    - [Qualls et al. 2017](http://dx.doi.org/10.15585/mmwr.rr6601a1), Table 9: the 2009-like, 1968-like and 1957-like prepandemic planning scenarios, whose hospitalizations and deaths by age group give those presets' symptomatic-hospitalization and hospitalization-fatality ratios
-    - [Biggerstaff et al. 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4169819/), for the median reproduction number of those three pandemics
-    - The 1918-like preset is the simulator's default parameter set, which draws on the references listed above
