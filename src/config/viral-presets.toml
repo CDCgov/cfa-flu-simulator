@@ -1,0 +1,34 @@
+# Presets for the "Viral characteristics" dropdown, in display order.
+# `params` sets fields from that group's "Advanced settings" by their
+# ui-params.toml name; any field left out is held at its default there.
+# Per-group fields take one value per age group (children, adults). Keep
+# values inside the field's min/max so its slider can show them.
+
+[low]
+label = "Low severity"
+
+[low.params]
+r0 = 1.5
+p_hosp_given_symp = [0.004, 0.007]
+p_death_given_hosp = [0.020, 0.055]
+
+[moderate]
+label = "Moderate severity"
+
+[moderate.params]
+r0 = 1.8
+p_hosp_given_symp = [0.005, 0.009]
+p_death_given_hosp = [0.031, 0.068]
+
+[high]
+label = "High severity"
+
+[high.params]
+r0 = 1.7
+p_hosp_given_symp = [0.007, 0.014]
+p_death_given_hosp = [0.040, 0.084]
+
+# No params: this preset is the ui-params.toml defaults, so a fresh load
+# starts on a preset. It is not derived from the sources above.
+[very_high]
+label = "Very high severity"
