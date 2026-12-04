@@ -49,7 +49,7 @@ antivirals_ave_i = 0.30
 antivirals_ave_p_hosp = 0.20
 antivirals_ave_p_death = 0.1
 
-# Contact-pattern mitigations (aka "Community")
+# Changes in social contact (aka "Community")
 community_enabled = false
 community_start = 60.0
 community_duration = 20.0

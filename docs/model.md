@@ -2,7 +2,7 @@
 
 ## Model overview
 
-This is a Susceptible-Exposed-Infectious-Removed (SEIR) compartmental ordinary differential equations (ODE) model, modified to account for public health interventions including medical countermeasures (vaccination and antivirals) and contact-pattern interventions.
+This is a Susceptible-Exposed-Infectious-Removed (SEIR) compartmental ordinary differential equations (ODE) model, modified to account for public health interventions including medical countermeasures (vaccination and antivirals) and changes in social contact.
 
 In a compartmental ODE model, individuals move through discrete disease states, with the time spent by individuals in each state exponentially distributed across individuals.
 
@@ -60,7 +60,7 @@ Outpatient and inpatient antivirals are assumed to have independent effects: a p
 
 Inpatient antivirals have no effect on transmission.
 
-#### Contact-pattern interventions
+#### Changes in social contact
 
 The model assumes that an intervention takes effect on some date, immediately adjusting the contact rate for each pair of groups, and then ends, immediately returning contact rates to their pre-intervention values.
 
@@ -112,7 +112,7 @@ These compartments currently represent the proportion of the total population $N
 - Transmission
     - $R_0$: basic reproduction number
     - Derive the population-wide average effective contact rate $\beta = R_0 / T_I$ (i.e., the number of onward infections a single infectious person would cause per unit time in a fully susceptible population)
-    - $C_{ij}$: relative contact rate matrix in the absence of any contact-pattern intervention
+    - $C_{ij}$: relative contact rate matrix (in the absence of any changes in social contact)
         - The effective contact rate between groups $i$ and $j$ is $\beta C_{ij}$ (i.e., each person in group $i$ would cause $\beta C_{ij}$ infections in group $j$ per unit time if all members of $j$ were fully susceptible)
         - The user-input matrix is normalized so that the dominant eigenvector of $C_{ij}$ is 1.
           This ensures that the population-wide average effective contact rate is $\beta$.
@@ -288,7 +288,7 @@ $$
 
 ## Interventions
 
-### Contact-pattern interventions
+### Changes in social contact
 
 Define the parameters:
 
