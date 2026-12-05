@@ -8,13 +8,23 @@ import {
   type InjectionKey,
   type Ref,
 } from "vue";
-import { useUrlParams } from "cfasim-ui/shared";
+import { jsonCodec, useUrlParams, type ParamCodec } from "cfasim-ui/shared";
 import { allFields, DEFAULT_PARAMETERS, rangePairs } from "../config/uiConfig";
 
-// Flat schema mirrors the Rust `Parameters` struct (wasm boundary).
+// A scalar means All Ages; a vector means separately editable age groups.
+export type AgeValue = number | number[];
+
+const AGE_FIELDS = [
+  "p_symp_given_inf",
+  "p_hosp_given_symp",
+  "p_death_given_hosp",
+] as const;
+type AgeField = (typeof AGE_FIELDS)[number];
+
+// Flat frontend schema mirrors Rust except for the age-group fields.
 // Mitigation fields are prefixed (vaccine_, antivirals_, community_)
 // so the whole object round-trips through URL query strings.
-export interface Parameters {
+export interface Parameters extends Record<AgeField, AgeValue> {
   n: number;
   days: number;
   population: number;
@@ -26,10 +36,7 @@ export interface Parameters {
   r0: number;
   latent_period: number;
   infectious_period: number;
-  p_symp_given_inf: number[];
-  p_hosp_given_symp: number[];
   inf_hosp_delay: number;
-  p_death_given_hosp: number[];
   inf_death_delay: number;
 
   vaccine_enabled: boolean;
@@ -60,6 +67,22 @@ export interface Parameters {
   community_effectiveness: number[];
 }
 
+type WasmParameters = Omit<Parameters, AgeField> & Record<AgeField, number[]>;
+
+export function expandAgeValue(value: AgeValue, n: number): number[] {
+  return Array.isArray(value) ? value : Array<number>(n).fill(value);
+}
+
+export function toWasmParameters(params: Parameters): WasmParameters {
+  const { n } = params;
+  return {
+    ...params,
+    p_symp_given_inf: expandAgeValue(params.p_symp_given_inf, n),
+    p_hosp_given_symp: expandAgeValue(params.p_hosp_given_symp, n),
+    p_death_given_hosp: expandAgeValue(params.p_death_given_hosp, n),
+  };
+}
+
 export type MitigationLabel = "Unmitigated" | "Mitigated";
 export type OutputTypeLabel =
   | "InfectionIncidence"
@@ -85,7 +108,7 @@ export interface WasmModel {
 
 export interface WasmModule {
   default: () => Promise<unknown>;
-  SEIRModelUnified: new (params: Parameters) => WasmModel;
+  SEIRModelUnified: new (params: WasmParameters) => WasmModel;
 }
 
 export { loadWasm };
@@ -123,6 +146,35 @@ export interface ParamsStore {
 
 const ParamsKey: InjectionKey<ParamsStore> = Symbol("params");
 
+function isAgeField(key: keyof Parameters): key is AgeField {
+  return AGE_FIELDS.some((field) => field === key);
+}
+
+function isAgeValue(value: unknown, n: number): value is AgeValue {
+  if (Array.isArray(value)) {
+    return value.length === n && value.every(Number.isFinite);
+  }
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+const ageValueCodec: ParamCodec = {
+  serialize: jsonCodec.serialize,
+  deserialize(raw) {
+    // Older links used comma-separated vectors without brackets.
+    const json =
+      raw.includes(",") && !raw.trimStart().startsWith("[") ? `[${raw}]` : raw;
+    const value = jsonCodec.deserialize(json);
+    if (!isAgeValue(value, DEFAULT_PARAMETERS.n)) {
+      throw new Error("Expected a number or one number per age group");
+    }
+    return value;
+  },
+};
+
+const AGE_CODECS = Object.fromEntries(
+  AGE_FIELDS.map((key) => [key, ageValueCodec]),
+);
+
 function sameShape(value: unknown, reference: unknown): boolean {
   if (Array.isArray(reference)) {
     return (
@@ -142,10 +194,14 @@ export function mergeImported(
   }
   const source = input as Record<string, unknown>;
   const merged: Record<string, unknown> = { ...structuredClone(defaults) };
+  const n = typeof source.n === "number" ? source.n : defaults.n;
   let accepted = 0;
   for (const key of Object.keys(defaults) as (keyof Parameters)[]) {
     const value = source[key];
-    if (value === undefined || !sameShape(value, defaults[key])) continue;
+    const valid = isAgeField(key)
+      ? isAgeValue(value, n)
+      : sameShape(value, defaults[key]);
+    if (!valid) continue;
     merged[key] = structuredClone(value);
     accepted++;
   }
@@ -176,7 +232,7 @@ export function createParamsStore(): ParamsStore {
   const { hydrate, reset: resetUrl } = useUrlParams(
     params,
     DEFAULT_PARAMETERS,
-    { ignore: URL_IGNORE },
+    { ignore: URL_IGNORE, codecs: AGE_CODECS },
   );
 
   // Values parked while the vaccine is single-dose, so the fields can be

@@ -1,12 +1,10 @@
 import { parse } from "smol-toml";
 import populationToml from "./population-presets.toml?raw";
 import viralToml from "./viral-presets.toml?raw";
-import type { Parameters } from "../composables/useParams";
+import type { AgeValue, Parameters } from "../composables/useParams";
 import { DEFAULT_PARAMETERS } from "./uiConfig";
 
-// Preset fields are numbers, or one number per age group.
-type PresetValue = number | number[];
-type PresetValues = Record<string, PresetValue>;
+type PresetValues = Record<string, AgeValue>;
 
 export interface Preset {
   id: string;
@@ -76,12 +74,15 @@ export const VIRAL_PRESETS = loadPresets(
 // literal by float noise.
 const TOLERANCE = 1e-9;
 
-function sameValue(a: PresetValue, b: PresetValue): boolean {
-  const left = [a].flat();
-  const right = [b].flat();
+function sameValue(a: AgeValue, b: AgeValue): boolean {
+  if (typeof a === "number" && typeof b === "number") {
+    return Math.abs(a - b) <= TOLERANCE;
+  }
   return (
-    left.length === right.length &&
-    left.every((value, i) => Math.abs(value - right[i]) <= TOLERANCE)
+    Array.isArray(a) &&
+    Array.isArray(b) &&
+    a.length === b.length &&
+    a.every((value, i) => Math.abs(value - b[i]) <= TOLERANCE)
   );
 }
 

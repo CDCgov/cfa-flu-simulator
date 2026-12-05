@@ -1,8 +1,8 @@
 # Presets for the "Viral characteristics" dropdown, in display order.
 # `params` sets fields from that group's "Advanced settings" by their
 # ui-params.toml name; any field left out is held at its default there.
-# Per-group fields take one value per age group (children, adults). Keep
-# values inside the field's min/max so its slider can show them.
+# Per-group fields take a scalar for All Ages or one value per age group
+# (children, adults). Keep values inside the field's min/max.
 
 [low]
 label = "Low severity"
