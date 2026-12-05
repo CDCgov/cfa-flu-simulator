@@ -3,6 +3,7 @@ import {
   loadWasm,
   useParams,
   type ModelOutputExport,
+  type ModelParameters,
 } from "./useParams";
 
 export interface ModelRun {
@@ -41,12 +42,10 @@ export function useModelRun(): ModelRun {
 
   // Reusable plain-object buffer for wasm input. Deep-assigned in place
   // before each run so we don't allocate a fresh clone each frame.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let paramsBuf: any = null;
+  let paramsBuf: ModelParameters | null = null;
 
   // Recursively copy src into dst, reusing dst's existing objects/arrays
-  // where possible. Assumes both have identical shapes (true when src is
-  // always the same Parameters schema).
+  // where possible. The source shape is stable across runs.
   function deepAssign(dst: unknown, src: unknown): unknown {
     if (Array.isArray(src)) {
       const d = Array.isArray(dst) ? dst : [];
@@ -72,7 +71,10 @@ export function useModelRun(): ModelRun {
     let panicked = false;
     try {
       const mod = await loadWasm();
-      paramsBuf = deepAssign(paramsBuf, params);
+      const { fraction_initial_infected, ...modelFields } = params;
+      paramsBuf = deepAssign(paramsBuf, modelFields) as ModelParameters;
+      paramsBuf.initial_infections =
+        modelFields.population * fraction_initial_infected;
       const model = new mod.SEIRModelUnified(paramsBuf);
       try {
         // markRaw: belt-and-suspenders; guarantees the object is never

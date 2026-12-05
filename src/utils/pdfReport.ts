@@ -343,7 +343,9 @@ const REPORT_SECTIONS: ReportSection[] = [
 const intFmt = new Intl.NumberFormat("en-US");
 
 function fmtScalar(cfg: FieldConfig, value: number): string {
-  if (cfg.type === "percent") return `${(value * 100).toFixed(1)}%`;
+  if (cfg.type === "percent") {
+    return `${(value * 100).toFixed(cfg.decimals ?? 1)}%`;
+  }
   if (cfg.type === "integer") return intFmt.format(value);
   if (cfg.type === "select") {
     const opt = cfg.options?.find((o) => o.value === value);

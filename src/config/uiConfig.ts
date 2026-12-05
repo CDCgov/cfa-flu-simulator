@@ -22,6 +22,7 @@ export interface FieldConfig {
   min?: number;
   max?: number;
   step?: number;
+  decimals?: number;
   default?: number;
   type?: FieldType;
   slider?: boolean;
