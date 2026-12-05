@@ -85,7 +85,7 @@ function handleTabChange(value: string | undefined) {
     <template #topbar-end>
       <DownloadReportButton v-if="ready" />
     </template>
-    <header class="main-intro">
+    <header v-if="tab === 'charts'" class="main-intro">
       <h1>CDC Pandemic Influenza Simulator</h1>
       <p>
         This interactive tool is designed to help public health decision-makers explore the potential impacts of
