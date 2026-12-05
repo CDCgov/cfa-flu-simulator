@@ -7,6 +7,14 @@ import MarkdownIt from "markdown-it";
 import { katex } from "@mdit/plugin-katex";
 import { slugify } from "./src/utils/slugify";
 
+function gitCommit(): string {
+  try {
+    return execSync("git rev-parse --short HEAD").toString().trim();
+  } catch {
+    return "unknown";
+  }
+}
+
 function cfasimWasm(modelDir = "model"): Plugin {
   return {
     name: "cfasim-wasm",
@@ -87,5 +95,11 @@ function markdownHtml(): Plugin {
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? "/",
+  define: {
+    __GIT_COMMIT__: JSON.stringify(gitCommit()),
+    __GIT_TAG__: JSON.stringify(process.env.GIT_TAG ?? ""),
+    __SOURCE_URL__: JSON.stringify(process.env.SOURCE_URL ?? ""),
+    __CONTACT_EMAIL__: JSON.stringify(process.env.CONTACT_EMAIL ?? ""),
+  },
   plugins: [vue(), cfasimWasm(), markdownHtml()],
 });
