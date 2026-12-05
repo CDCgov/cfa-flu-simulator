@@ -14,13 +14,7 @@ export interface Preset {
   params: PresetValues;
 }
 
-// A group's presets fix every field under its "Advanced settings", so
-// changing any one of them reads as leaving the preset.
-const POPULATION_FIELDS = [
-  "population",
-  "initial_infections",
-  "fraction_initial_immune",
-];
+const POPULATION_FIELDS = ["population"];
 
 const VIRAL_FIELDS = [
   "r0",

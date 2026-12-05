@@ -8,15 +8,10 @@ const { params } = useParams();
 </script>
 
 <template>
-  <PresetGroup
-    :presets="POPULATION_PRESETS"
-    hint="Sets the population size, initial infections and prior immunity. Each value can be adjusted under Advanced settings, which switches the preset to Custom."
-  >
+  <PresetGroup :presets="POPULATION_PRESETS"
+    hint="Sets the population size. Enter a different size under Advanced settings to use a custom population.">
     <ParamField path="population" v-model="params.population" />
-    <ParamField path="initial_infections" v-model="params.initial_infections" />
-    <ParamField
-      path="fraction_initial_immune"
-      v-model="params.fraction_initial_immune"
-    />
+    <ParamField path="fraction_initial_immune" v-model="params.fraction_initial_immune" />
+    <ParamField path="fraction_initial_infected" v-model="params.fraction_initial_infected" />
   </PresetGroup>
 </template>
