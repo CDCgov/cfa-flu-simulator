@@ -1,4 +1,4 @@
-use crate::model_unified::{DynodeModel, ModelOutput};
+use crate::model_unified::{ModelOutput, ODEModel};
 use crate::parameters::ParametersTyped;
 use nalgebra::{Const, Matrix, MatrixView, SMatrix, SVector, Storage, StorageMut};
 use ode_solvers::{Dopri5, System};
@@ -233,7 +233,7 @@ fn vaccine_rates_by_dose(
     )
 }
 
-impl<const N: usize> DynodeModel for SEIRModel<N>
+impl<const N: usize> ODEModel for SEIRModel<N>
 where
     [(); 17 * N]: Sized,
 {
@@ -478,7 +478,7 @@ mod test {
         vaccine_rates_by_dose,
     };
     use crate::mitigations::{AntiviralsParams, MitigationParamsTyped, VaccineParams};
-    use crate::model_unified::{DynodeModel, ModelOutput, OutputType};
+    use crate::model_unified::{ModelOutput, ODEModel, OutputType};
     use crate::parameters::{Parameters, ParametersTyped};
     use float_eq::assert_float_eq;
     use nalgebra::{DVector, Matrix1, Vector1, Vector2, matrix};
