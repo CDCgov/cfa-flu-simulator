@@ -22,7 +22,7 @@ export interface FieldConfig {
   min?: number;
   max?: number;
   step?: number;
-  default?: number;
+  default?: number | number[];
   type?: FieldType;
   slider?: boolean;
   per_group?: boolean;

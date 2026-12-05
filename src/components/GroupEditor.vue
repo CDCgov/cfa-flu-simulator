@@ -1,56 +1,37 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
 import { Hint, NumberInput, Toggle } from "cfasim-ui/components";
 import { getField } from "../config/uiConfig";
-import { useParams } from "../composables/useParams";
+import { expandAgeValue, useParams, type AgeValue } from "../composables/useParams";
 
 const props = defineProps<{
   path: string;
-  modelValue: number[];
+  modelValue: AgeValue;
 }>();
-const emit = defineEmits<(e: "update:modelValue", v: number[]) => void>();
+const emit = defineEmits<(e: "update:modelValue", v: AgeValue) => void>();
 
 const { params } = useParams();
 const cfg = computed(() => getField(props.path));
 
-// "All Ages" mode: all groups share the first group's value. We detect this
-// initially by checking if all values are equal.
-const allMode = ref(props.modelValue.every((v) => v === props.modelValue[0]));
-
-function update(index: number, value: number | undefined) {
-  if (value === undefined) return;
-  if (allMode.value) {
-    emit(
-      "update:modelValue",
-      props.modelValue.map(() => value),
-    );
-  } else {
-    const next = [...props.modelValue];
-    next[index] = value;
-    emit("update:modelValue", next);
+function setAllMode(on: boolean | undefined) {
+  const value = props.modelValue;
+  if (on === true && Array.isArray(value)) {
+    emit("update:modelValue", value[0]);
+  } else if (on === false && typeof value === "number") {
+    emit("update:modelValue", expandAgeValue(value, params.n));
   }
 }
 
-// When "All Ages" is toggled on, snap other values to index 0.
-watch(allMode, (on) => {
-  if (on && props.modelValue.length > 0) {
-    emit(
-      "update:modelValue",
-      props.modelValue.map(() => props.modelValue[0]),
-    );
+function update(index: number, value: number | undefined) {
+  if (value === undefined) return;
+  if (Array.isArray(props.modelValue)) {
+    const next = [...props.modelValue];
+    next[index] = value;
+    emit("update:modelValue", next);
+  } else {
+    emit("update:modelValue", value);
   }
-});
-
-// Values set from outside (a preset, an import, a reset) can differ by
-// group, which the single "All Ages" input would hide and then overwrite.
-watch(
-  () => props.modelValue,
-  (values) => {
-    if (allMode.value && values.some((v) => v !== values[0])) {
-      allMode.value = false;
-    }
-  },
-);
+}
 
 const numberType = computed<"integer" | "float">(() =>
   cfg.value.type === "integer" ? "integer" : "float",
@@ -65,13 +46,17 @@ const percent = computed(() => cfg.value.type === "percent");
         {{ cfg.label }}
         <Hint v-if="cfg.tooltip" :text="cfg.tooltip" />
       </span>
-      <Toggle v-model="allMode" label="All Ages" />
+      <Toggle
+        :model-value="typeof modelValue === 'number'"
+        @update:model-value="setAllMode"
+        label="All Ages"
+      />
     </div>
     <NumberInput
-      v-if="allMode"
+      v-if="typeof modelValue === 'number'"
       :label="cfg.label"
       hide-label
-      :model-value="modelValue[0]"
+      :model-value="modelValue"
       @update:model-value="update(0, $event)"
       :min="cfg.min"
       :max="cfg.max"

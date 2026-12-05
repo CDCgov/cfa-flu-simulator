@@ -1,6 +1,7 @@
 import { markRaw, ref, shallowRef, watch, type Ref } from "vue";
 import {
   loadWasm,
+  toWasmParameters,
   useParams,
   type ModelOutputExport,
 } from "./useParams";
@@ -72,7 +73,7 @@ export function useModelRun(): ModelRun {
     let panicked = false;
     try {
       const mod = await loadWasm();
-      paramsBuf = deepAssign(paramsBuf, params);
+      paramsBuf = deepAssign(paramsBuf, toWasmParameters(params));
       const model = new mod.SEIRModelUnified(paramsBuf);
       try {
         // markRaw: belt-and-suspenders; guarantees the object is never
