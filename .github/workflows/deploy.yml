@@ -38,8 +38,6 @@ jobs:
       - run: plz build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-          SOURCE_URL: https://github.com/CDCgov/cfa-measles-simulator
-          CONTACT_EMAIL: Contact.CFA@cdc.gov
       - run: plz docs build
         env:
           DOCS_BASE_PATH: /${{ github.event.repository.name }}/docs/

@@ -33,6 +33,13 @@ const tabs: { value: ResultsTab; label: string }[] = [
 ];
 const { tab, section, selectTab, selectSection } = useHashRoute();
 const aboutOpen = ref(false);
+const sidebarFooter = ref<HTMLElement | null>(null);
+
+// The footer ends the scroll pane, so the opened section would otherwise
+// grow below the fold. Runs when the expander's open animation finishes.
+function revealAbout() {
+  if (aboutOpen.value) sidebarFooter.value?.scrollIntoView({ block: "nearest" });
+}
 
 const gitCommit = __GIT_COMMIT__;
 const gitTag = __GIT_TAG__;
@@ -84,28 +91,21 @@ function handleTabChange(value: string | undefined) {
         </section>
       </template>
       <p v-else class="loading">Loading model…</p>
-      <footer class="sidebar-footer">
-        <section class="sidebar-group sidebar-about" aria-labelledby="about-heading">
-          <h2 id="about-heading" class="sr-only">About this app</h2>
-          <Expander v-model:open="aboutOpen" label="About this app">
-            <p v-if="sourceUrl" class="about-line">
-              <a :href="sourceUrl" target="_blank" rel="noopener noreferrer">Source code</a>
-            </p>
-            <p v-if="gitTag" class="about-line">Version: {{ gitTag }}</p>
-            <p v-if="gitCommit" class="about-line">Commit: {{ gitCommit }}</p>
-            <p v-if="contactEmail" class="about-line">
-              Questions? Contact us:
-              <a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a>
-            </p>
-            <p class="about-line">
-              <a
-                href="https://www.cdc.gov/other/privacy.html"
-                target="_blank"
-                rel="noopener noreferrer"
-              >Privacy Policy</a>
-            </p>
-          </Expander>
-        </section>
+      <footer ref="sidebarFooter" class="sidebar-footer" @animationend="revealAbout">
+        <Expander v-model:open="aboutOpen" label="About this app">
+          <p v-if="sourceUrl" class="about-line">
+            <a :href="sourceUrl" target="_blank" rel="noopener noreferrer">Source code</a>
+          </p>
+          <p v-if="gitTag" class="about-line">Version: {{ gitTag }}</p>
+          <p v-if="gitCommit" class="about-line">Commit: {{ gitCommit }}</p>
+          <p v-if="contactEmail" class="about-line">
+            Questions? Contact us:
+            <a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a>
+          </p>
+        </Expander>
+        <p class="about-line">
+          <a href="https://www.cdc.gov/other/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+        </p>
       </footer>
     </template>
     <template #topbar-end>
@@ -154,6 +154,13 @@ function handleTabChange(value: string | undefined) {
 .SidebarLayout .SidebarRail .SidebarScroll {
   border-right-color: light-dark(#c5e4ec, #264349);
 }
+
+/* The library renders expander labels as tracked-out caps. Three classes
+   outrank its scoped rule for every expander in the sidebar. */
+.SidebarLayout .SidebarRail .expander-trigger {
+  text-transform: none;
+  letter-spacing: normal;
+}
 </style>
 
 <style scoped>
@@ -170,18 +177,6 @@ function handleTabChange(value: string | undefined) {
 /* The pane's flex gap already separates the intro from its neighbours. */
 .sidebar-intro {
   margin: 0;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 .sidebar-reset {
@@ -221,15 +216,12 @@ function handleTabChange(value: string | undefined) {
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);
   font-size: var(--font-size-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .about-line {
   margin: 0;
-}
-
-/* The library renders expander labels as tracked-out caps. */
-.sidebar-about :deep(.expander-trigger) {
-  text-transform: none;
-  letter-spacing: normal;
 }
 </style>

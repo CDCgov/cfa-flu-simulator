@@ -9,9 +9,13 @@ import { slugify } from "./src/utils/slugify";
 
 function gitCommit(): string {
   try {
-    return execSync("git rev-parse --short HEAD").toString().trim();
+    return execSync("git rev-parse --short HEAD", {
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .toString()
+      .trim();
   } catch {
-    return "unknown";
+    return "";
   }
 }
 
@@ -98,8 +102,12 @@ export default defineConfig({
   define: {
     __GIT_COMMIT__: JSON.stringify(gitCommit()),
     __GIT_TAG__: JSON.stringify(process.env.GIT_TAG ?? ""),
-    __SOURCE_URL__: JSON.stringify(process.env.SOURCE_URL ?? ""),
-    __CONTACT_EMAIL__: JSON.stringify(process.env.CONTACT_EMAIL ?? ""),
+    __SOURCE_URL__: JSON.stringify(
+      process.env.SOURCE_URL ?? "https://github.com/CDCgov/cfa-flu-simulator",
+    ),
+    __CONTACT_EMAIL__: JSON.stringify(
+      process.env.CONTACT_EMAIL ?? "Contact.CFA@cdc.gov",
+    ),
   },
   plugins: [vue(), cfasimWasm(), markdownHtml()],
 });
