@@ -59,10 +59,4 @@ watch(matching, (preset) => {
   flex-direction: column;
   gap: var(--space-3);
 }
-
-/* The library renders expander labels as tracked-out caps. */
-.preset-group :deep(.expander-trigger) {
-  text-transform: none;
-  letter-spacing: normal;
-}
 </style>

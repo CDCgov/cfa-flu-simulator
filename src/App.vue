@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from "vue";
-import { Button, Hint, SidebarLayout } from "cfasim-ui/components";
+import { Button, Expander, Hint, SidebarLayout } from "cfasim-ui/components";
 import { provideParams } from "./composables/useParams";
 import { useHashRoute } from "./composables/useHashRoute";
 import FileMenu from "./components/FileMenu.vue";
@@ -32,6 +32,19 @@ const tabs: { value: ResultsTab; label: string }[] = [
   { value: "model", label: "Model description" },
 ];
 const { tab, section, selectTab, selectSection } = useHashRoute();
+const aboutOpen = ref(false);
+const sidebarFooter = ref<HTMLElement | null>(null);
+
+// The footer ends the scroll pane, so the opened section would otherwise
+// grow below the fold. Runs when the expander's open animation finishes.
+function revealAbout() {
+  if (aboutOpen.value) sidebarFooter.value?.scrollIntoView({ block: "nearest" });
+}
+
+const gitCommit = __GIT_COMMIT__;
+const gitTag = __GIT_TAG__;
+const sourceUrl = __SOURCE_URL__;
+const contactEmail = __CONTACT_EMAIL__;
 
 function handleTabChange(value: string | undefined) {
   const match = tabs.find((candidate) => candidate.value === value);
@@ -78,8 +91,21 @@ function handleTabChange(value: string | undefined) {
         </section>
       </template>
       <p v-else class="loading">Loading model…</p>
-      <footer class="sidebar-footer">
-        <a href="https://www.cdc.gov/other/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+      <footer ref="sidebarFooter" class="sidebar-footer" @animationend="revealAbout">
+        <Expander v-model:open="aboutOpen" label="About this app">
+          <p v-if="sourceUrl" class="about-line">
+            <a :href="sourceUrl" target="_blank" rel="noopener noreferrer">Source code</a>
+          </p>
+          <p v-if="gitTag" class="about-line">Version: {{ gitTag }}</p>
+          <p v-if="gitCommit" class="about-line">Commit: {{ gitCommit }}</p>
+          <p v-if="contactEmail" class="about-line">
+            Questions? Contact us:
+            <a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a>
+          </p>
+        </Expander>
+        <p class="about-line">
+          <a href="https://www.cdc.gov/other/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+        </p>
       </footer>
     </template>
     <template #topbar-end>
@@ -127,6 +153,13 @@ function handleTabChange(value: string | undefined) {
 
 .SidebarLayout .SidebarRail .SidebarScroll {
   border-right-color: light-dark(#c5e4ec, #264349);
+}
+
+/* The library renders expander labels as tracked-out caps. Three classes
+   outrank its scoped rule for every expander in the sidebar. */
+.SidebarLayout .SidebarRail .expander-trigger {
+  text-transform: none;
+  letter-spacing: normal;
 }
 </style>
 
@@ -183,5 +216,12 @@ function handleTabChange(value: string | undefined) {
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);
   font-size: var(--font-size-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.about-line {
+  margin: 0;
 }
 </style>
