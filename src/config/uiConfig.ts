@@ -22,7 +22,7 @@ export interface FieldConfig {
   min?: number;
   max?: number;
   step?: number;
-  default?: number;
+  default?: number | number[];
   type?: FieldType;
   slider?: boolean;
   per_group?: boolean;
@@ -55,11 +55,22 @@ function flatten(
 const parsedToml = parse(rawToml) as Record<string, unknown>;
 const config = flatten(parsedToml);
 
+const groupCount = (parsedToml.n as { default: number }).default;
+
+// A per-group field may give one value for every age group. `Parameters`
+// always holds one value per group.
+function defaultValue(table: Record<string, unknown>): unknown {
+  if (table.per_group && typeof table.default === "number") {
+    return Array<number>(groupCount).fill(table.default);
+  }
+  return table.default;
+}
+
 // Each table's `default` is the frontend's runtime default for that field.
 export const DEFAULT_PARAMETERS = Object.fromEntries(
   Object.entries(parsedToml).flatMap(([key, value]) =>
     value && typeof value === "object" && "default" in value
-      ? [[key, (value as Record<string, unknown>).default]]
+      ? [[key, defaultValue(value as Record<string, unknown>)]]
       : [],
   ),
 ) as unknown as Parameters;

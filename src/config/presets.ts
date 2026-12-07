@@ -53,7 +53,14 @@ function loadPresets(
     // Fields a preset leaves out are held at their defaults.
     const params: PresetValues = {};
     for (const key of fields) {
-      params[key] = overrides[key] ?? defaults[key];
+      const value = overrides[key] ?? defaults[key];
+      const fallback = defaults[key];
+      // One value for a per-group field applies to every age group.
+      if (Array.isArray(fallback) && typeof value === "number") {
+        params[key] = fallback.map(() => value);
+      } else {
+        params[key] = value;
+      }
     }
     presets.push({ id, label: table.label, params });
   }

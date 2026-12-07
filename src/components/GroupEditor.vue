@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, toRaw, watch } from "vue";
 import { Hint, NumberInput, Toggle } from "cfasim-ui/components";
 import { getField } from "../config/uiConfig";
 import { useParams } from "../composables/useParams";
@@ -13,42 +13,48 @@ const emit = defineEmits<(e: "update:modelValue", v: number[]) => void>();
 const { params } = useParams();
 const cfg = computed(() => getField(props.path));
 
-// "All Ages" mode: all groups share the first group's value. We detect this
-// initially by checking if all values are equal.
-const allMode = ref(props.modelValue.every((v) => v === props.modelValue[0]));
+function allEqual(values: number[]): boolean {
+  return values.every((v) => v === values[0]);
+}
+
+// "All Ages" mode: all groups share the first group's value. It starts on
+// when the values are equal.
+const allMode = ref(allEqual(props.modelValue));
+
+// The array this component last emitted, to tell its own edits from values
+// set outside.
+let lastEmitted: number[] | null = null;
+
+function emitValues(values: number[]) {
+  lastEmitted = values;
+  emit("update:modelValue", values);
+}
 
 function update(index: number, value: number | undefined) {
   if (value === undefined) return;
   if (allMode.value) {
-    emit(
-      "update:modelValue",
-      props.modelValue.map(() => value),
-    );
+    emitValues(props.modelValue.map(() => value));
   } else {
     const next = [...props.modelValue];
     next[index] = value;
-    emit("update:modelValue", next);
+    emitValues(next);
   }
 }
 
 // When "All Ages" is toggled on, snap other values to index 0.
 watch(allMode, (on) => {
-  if (on && props.modelValue.length > 0) {
-    emit(
-      "update:modelValue",
-      props.modelValue.map(() => props.modelValue[0]),
-    );
+  if (on && !allEqual(props.modelValue)) {
+    emitValues(props.modelValue.map(() => props.modelValue[0]));
   }
 });
 
-// Values set from outside (a preset, an import, a reset) can differ by
-// group, which the single "All Ages" input would hide and then overwrite.
+// Values set from outside (a preset, an import, a reset) decide the mode
+// again, as on load. Separate ages that are edited to be equal stay separate.
 watch(
   () => props.modelValue,
   (values) => {
-    if (allMode.value && values.some((v) => v !== values[0])) {
-      allMode.value = false;
-    }
+    if (toRaw(values) === lastEmitted) return;
+    allMode.value = allEqual(values);
   },
 );
 
