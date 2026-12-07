@@ -4,7 +4,7 @@
 // current implementation by the `update_snapshot` bin.
 
 use crate::model::SEIRModel;
-use crate::model_unified::{DynodeModel, OutputItemGrouped, OutputType};
+use crate::model_unified::{ODEModel, OutputItemGrouped, OutputType};
 use crate::parameters::{Parameters, ParametersTyped, test_default_parameters};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, path::PathBuf};

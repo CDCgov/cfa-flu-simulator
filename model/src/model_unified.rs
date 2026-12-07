@@ -107,11 +107,11 @@ impl ModelOutputExport {
     }
 }
 
-pub trait DynodeModel: Any {
+pub trait ODEModel: Any {
     fn integrate(&self) -> ModelOutput;
 }
 
-fn select_model(parameters: ParametersTyped<2>) -> Box<dyn DynodeModel> {
+fn select_model(parameters: ParametersTyped<2>) -> Box<dyn ODEModel> {
     // TODO maybe we'll have other models to choose from
     Box::new(SEIRModel::new(parameters))
 }
