@@ -225,6 +225,13 @@ step = 0.01
 default = 0.20
 type = "percent"
 slider = true
+# Named stretches of the slider track. `to` is a band's upper edge, inclusive,
+# in the field's own units; the last band runs to `max`.
+bands = [
+  { to = 0.33, label = "Low" },
+  { to = 0.66, label = "Typical" },
+  { label = "High" },
+]
 
 [vaccine_ve_i]
 section = "vaccine"
@@ -239,6 +246,11 @@ step = 0.01
 default = 0.0
 type = "percent"
 slider = true
+bands = [
+  { to = 0.33, label = "Low" },
+  { to = 0.66, label = "Typical" },
+  { label = "High" },
+]
 
 [vaccine_ve_p]
 section = "vaccine"
@@ -253,6 +265,11 @@ step = 0.01
 default = 0.65
 type = "percent"
 slider = true
+bands = [
+  { to = 0.33, label = "Low" },
+  { to = 0.66, label = "Typical" },
+  { label = "High" },
+]
 
 [vaccine_ve_2s]
 section = "vaccine"

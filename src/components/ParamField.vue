@@ -43,14 +43,16 @@ const hint = computed(() =>
   <!-- Separate elements: NumberInput infers range mode from the bindings,
        and warns if the default v-model is bound alongside lower/upper.
        `bar="segments"` bands 0->dose 1 and dose 1->dose 2, so the track reads
-       as two point estimates rather than one interval. -->
+       as two point estimates rather than one interval. A track with `bands`
+       takes no fill, which would cover them. -->
   <NumberInput
     v-if="paired"
     :lower="modelValue"
     @update:lower="emit('update:modelValue', $event)"
     :upper="upperValue"
     @update:upper="emit('update:upperValue', $event)"
-    bar="segments"
+    :bar="cfg.bands ? 'none' : 'segments'"
+    :bands="cfg.bands"
     :label="label"
     :hint="hint"
     :min="min ?? cfg.min"
@@ -64,6 +66,7 @@ const hint = computed(() =>
     v-else
     :model-value="modelValue"
     @update:model-value="emit('update:modelValue', $event)"
+    :bands="cfg.bands"
     :label="label"
     :hint="hint"
     :min="min ?? cfg.min"
