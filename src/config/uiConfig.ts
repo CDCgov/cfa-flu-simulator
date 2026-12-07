@@ -1,5 +1,6 @@
 import { parse } from "smol-toml";
 import rawToml from "./ui-params.toml?raw";
+import type { NumberBand } from "cfasim-ui/components";
 import type { Parameters } from "../composables/useParams";
 
 export type FieldType = "integer" | "float" | "percent" | "select";
@@ -26,6 +27,8 @@ export interface FieldConfig {
   default?: number;
   type?: FieldType;
   slider?: boolean;
+  // Named stretches of the slider track, lowest first, passed to NumberInput.
+  bands?: NumberBand[];
   per_group?: boolean;
   matrix?: boolean;
   options?: SelectOption[];
