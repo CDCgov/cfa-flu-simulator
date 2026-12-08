@@ -104,58 +104,84 @@ These compartments currently represent the proportion of the total population $N
 
 ### Parameters
 
-- Model initialization (see [below](#model-initialization))
-    - $N$: total population size
-    - $N_i$: size of each population (so that $N_i/N$ is the proportion of the population in group $i$)
-    - $J$: number of people initially infected, distributed across exposed and infectious, and assumed distributed proportionally across groups
-    - $\mathrm{RU}_\bullet(0)$: number of people initially immune, assumed distributed proportionally across groups
-- Transmission
-    - $R_0$: basic reproduction number
-    - Derive the population-wide average effective contact rate $\beta = R_0 / T_I$ (i.e., the number of onward infections a single infectious person would cause per unit time in a fully susceptible population)
-    - $C_{ij}$: relative contact rate matrix (in the absence of any changes in social contact)
-        - The effective contact rate between groups $i$ and $j$ is $\beta C_{ij}$ (i.e., each person in group $i$ would cause $\beta C_{ij}$ infections in group $j$ per unit time if all members of $j$ were fully susceptible)
-        - The user-input matrix is normalized so that the dominant eigenvector of $C_{ij}$ is 1.
-          This ensures that the population-wide average effective contact rate is $\beta$.
-          The model requires the *effective* contact rate $\beta$ and the *relative* rates $C_{ij}$ of contact between members of the groups, but not the absolute contact rates between groups.
-- Times & delays
-    - $T_E$: mean duration of latent period
-    - $T_I$: mean duration of infectious period
-    - $T_H^\mathrm{pre}$: mean delay between infection (i.e., exposure) and hospitalization, among those who are hospitalized
-    - $T_D^\mathrm{pre}$: mean delay between infection (i.e., exposure) and death, among those who die
-- Vaccination
-    - $\dot{V}_\mathrm{max}$: maximum vaccination rate
-    - $V_\mathrm{tot}$: total number of vaccines available
-    - $t_V$: start of (first dose) vaccine administration
-    - $\Delta t_{V2}$: delay from $t_V$ before beginning administration of second doses
-    - $p_{V2}$: fraction of all vaccinees who receive 2 doses
-    - Derive: $\dot{V}_1(t)$: time-varying first dose administration rate (number of people per time)
-    - Derive: $\dot{V}_2(t)$
-- Vaccine effectiveness
-    - $\tau_\mathrm{ramp}$: dose-to-protection delay
-    - $\mathrm{VE}_S$: effectiveness for susceptibility (i.e., against being infected)
-    - $\mathrm{VE}_{P,Y|I}$: effectiveness for symptoms given infection.
-        - Vaccines are assumed to have no *additional* protection against hospitalization and death.
-          In future iterations, vaccines might provide further protection against hospitalization given symptomatic $\mathrm{VE}_{P,H|Y}$, or protection against death given hospitalization $\mathrm{VE}_{P,D|H}$.
-    - $\mathrm{VE}_{2S}$, etc.: effectiveness of two doses (N.B.: this is not an incremental quantity; we expect $\mathrm{VE}_{2S} \geq \mathrm{VE}_S$)
-- Antiviral effectiveness
-    - $\mathrm{AVE}_I$: antiviral effectiveness for onward transmission
-    - $\mathrm{AVE}_H$: effectiveness for progression to hospitalization given symptomatic infection
-    - $\mathrm{AVE}_D$: effectiveness for progression to death given hospitalization
-        - All deaths are assumed to occur among hospitalized individuals, so the protection against death given symptomatic infection is the combination of these two protections
-    - Note that outpatient and inpatient antivirals are considered sufficiently different that individuals can receive both and they have independent effects.
-    - In the model, antivirals are not given before exposure, so $\mathrm{AVE}_S$ is undefined.
-- Antiviral usage
-    - $A_\mathrm{op}$: proportion of symptomatic but not (yet) hospitalized people who receive antivirals.
-      This probability is a combination of seeking care, being diagnosed, getting an antiviral prescribed, and adhering to the regimen.
-      ("op" is for "outpatient.)
-    - $A_\mathrm{ip}$: proportion of hospitalized ("ip" is for "inpatient") people who receive antivirals
-- Health outcomes
-    - $\mathrm{FS}_i$: fraction symptomatic, i.e., proportion of infections that are symptomatic
-        - Symptomatic and asymptomatic cases are assumed otherwise equal (e.g., equally infectious) so that this fraction does not affect transmission (except via interventions that depend on symptoms)
-    - $\mathrm{SHR}_i$: symptomatic infection-hospitalization ratio, i.e., proportion of symptomatic infections that result in hospitalization.
-      (Note this is not the case-hospitalization ratio, which depends on case ascertainment.)
-    - $\mathrm{HFR}_i$: hospitalization-fatality ratio, i.e., proportion of hospitalizations that end in death.
-      All deaths are assumed to occur among hospitalized individuals.
+#### Model initialization
+
+*See also [below](#model-initialization).*
+
+- $N$: total population size
+- $N_i$: size of each population (so that $N_i/N$ is the proportion of the population in group $i$)
+- $J$: number of people initially infected, distributed across exposed and infectious, and assumed distributed proportionally across groups
+- $\mathrm{RU}_\bullet(0)$: number of people initially immune, assumed distributed proportionally across groups
+
+#### Transmission
+
+- $R_0$: Basic reproduction number
+- $\mathbf{C}$: Relative contact rate matrix, in the absence of any changes in social contact.
+  The effective contact rate between groups $i$ and $j$ is $\beta c_{ij}$ (i.e., each person in group $i$ would cause $\beta c_{ij}$ infections in group $j$ per unit time if all members of $j$ were fully susceptible).
+
+Note that:
+
+- The population-wide average effective contact rate $\beta = R_0 / T_I$ (i.e., the number of onward infections a single infectious person would cause per unit time in a fully susceptible population) is a derived quantity.
+- The user-input matrix is normalized so that the dominant eigenvector of $\mathbf{C}$ is 1.
+  This ensures that the population-wide average effective contact rate is $\beta$.
+  The model requires the *effective* contact rate $\beta$ and the *relative* rates $\mathbf{C}$ of contact between members of the groups, but not the absolute contact rates between groups.
+
+#### Times & delays
+
+- $T_E$: mean duration of latent period
+- $T_I$: mean duration of infectious period
+- $T_H^\mathrm{pre}$: mean delay between infection (i.e., exposure) and hospitalization, among those who are hospitalized
+- $T_D^\mathrm{pre}$: mean delay between infection (i.e., exposure) and death, among those who die
+
+#### Vaccination
+
+- $\dot{V}_\mathrm{max}$: maximum vaccination rate
+- $V_\mathrm{tot}$: total number of vaccines available
+- $t_V$: start of (first dose) vaccine administration
+- $\Delta t_{V2}$: delay from $t_V$ before beginning administration of second doses
+- $p_{V2}$: fraction of all vaccinees who receive 2 doses
+- Derive: $\dot{V}_1(t)$: time-varying first dose administration rate (number of people per time)
+- Derive: $\dot{V}_2(t)$
+
+#### Vaccine effectiveness
+
+- $\tau_\mathrm{ramp}$: dose-to-protection delay
+- $\mathrm{VE}_S$: effectiveness for susceptibility (i.e., against being infected)
+- $\mathrm{VE}_{P,Y|I}$: effectiveness for symptoms given infection.
+- $\mathrm{VE}_{2S}$, etc.: effectiveness of two doses (N.B.: this is not an incremental quantity; we expect $\mathrm{VE}_{2S} \geq \mathrm{VE}_S$)
+
+Note:
+
+- Vaccination protects against hospitalization and death via protection against symptomatic infection.
+  Vaccination is assumed to provide no *additional* protection against hospitalization and death.
+
+#### Antiviral usage
+
+- $A_\mathrm{op}$: proportion of symptomatic but not (yet) hospitalized people who receive antivirals.
+  This probability is a combination of seeking care, being diagnosed, getting an antiviral prescribed, and adhering to the regimen.
+  ("op" is for "outpatient.)
+- $A_\mathrm{ip}$: proportion of hospitalized ("ip" is for "inpatient") people who receive antivirals
+
+#### Antiviral effectiveness
+
+- $\mathrm{AVE}_I$: Antiviral effectiveness for onward transmission
+- $\mathrm{AVE}_H$: Effectiveness for progression to hospitalization given symptomatic infection
+- $\mathrm{AVE}_D$: Effectiveness for progression to death given hospitalization.
+
+Note:
+
+- Outpatient and inpatient antivirals are considered sufficiently different that individuals can receive both and they have independent effects.
+- All deaths are assumed to occur among hospitalized individuals, so the protection against death given symptomatic infection is the combination of $\mathrm{AVE}_H$ and $\mathrm{AVE}_D$.
+- In the model, antivirals are not given before exposure, so $\mathrm{AVE}_S$ is undefined.
+
+#### Health outcomes
+
+- $\mathrm{FS}_i$: Fraction symptomatic, i.e., proportion of infections that are symptomatic.
+  Symptomatic and asymptomatic cases are assumed otherwise equal (e.g., equally infectious) so that this fraction does not affect transmission (except via interventions that depend on symptoms).
+- $\mathrm{SHR}_i$: Symptomatic infection-hospitalization ratio, i.e., proportion of symptomatic infections that result in hospitalization.
+  (This is not the *case*-hospitalization ratio, which depends on case ascertainment.)
+- $\mathrm{HFR}_i$: Hospitalization-fatality ratio, i.e., proportion of hospitalizations that end in death.
+  All deaths are assumed to occur among hospitalized individuals.
 
 ### Model initialization
 
