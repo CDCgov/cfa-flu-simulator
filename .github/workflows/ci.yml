@@ -30,7 +30,7 @@ jobs:
         with:
           workspaces: model
       - uses: k88hudson/setup-plz@v1
-      - uses: jolars/panache-action@v1
+      - uses: jolars/panache-action@v1.1.0
       - run: pnpm install
       # Same task the pre-commit hook runs: format-check, clippy, test, typecheck
       - run: plz precommit
