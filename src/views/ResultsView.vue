@@ -175,13 +175,15 @@ function buildAreaSections(
 
   if (params.antivirals_enabled) {
     const startIdx = atDay(params.antivirals_start);
+    // Create a thin line by using a very small width (1 day or less)
+    const endIdx = startIdx < rows.length - 1 ? startIdx + 1 : startIdx;
     sections.push({
       seriesIndex,
       startIndex: startIdx,
-      endIndex: startIdx,
+      endIndex: endIdx,
       color: "#10b981",
-      opacity: 1,
-      label: `Day ${Math.round(params.antivirals_start)}`,
+      opacity: 0.6,
+      label: `Day ${Math.round(params.antivirals_start)} onward`,
       description: "Antivirals available",
       legend,
       inlineLabelStyle: SECTION_LABEL_STYLE,
