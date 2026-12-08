@@ -105,8 +105,6 @@ There are other compartments that reflect real epidemiological processes but do 
 
 #### Initialization
 
-*See also [below](#model-initialization).*
-
 - $N$: total population size
 - $N_i$: size of each population (so that $N_i/N$ is the proportion of the population in age group $i$)
 - $J$: number of people initially infected, distributed across exposed and infectious, and assumed distributed proportionally across age groups
