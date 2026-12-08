@@ -121,7 +121,7 @@ There are other compartments that reflect real epidemiological processes but do 
 Note that:
 
 - The population-wide average effective contact rate $\beta = R_0 / T_I$ (i.e., the number of onward infections a single infectious person would cause per unit time in a fully susceptible population) is a derived quantity.
-- The user-input matrix is normalized so that the dominant eigenvector of $\mathbf{C}$ is 1.
+- The user-input matrix is normalized so that the dominant eigenvalue of $\mathbf{C}$ is 1.
   This ensures that the population-wide average effective contact rate is $\beta$.
 
 #### Times & delays
@@ -158,7 +158,7 @@ Note that:
 
 - $A_\mathrm{op}$: proportion of symptomatic but not (yet) hospitalized people who receive antivirals.
   This probability is a combination of seeking care, being diagnosed, getting an antiviral prescribed, and adhering to the regimen.
-  ("op" is for "outpatient.)
+  ("op" is for "outpatient".)
 - $A_\mathrm{ip}$: proportion of hospitalized ("ip" is for "inpatient") people who receive antivirals
 
 #### Antiviral effectiveness
