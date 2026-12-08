@@ -154,6 +154,7 @@ Note:
 
 - Vaccination protects against hospitalization and death via protection against symptomatic infection.
   Vaccination is assumed to provide no *additional* protection against hospitalization and death.
+- For purposes of interactivity, VE is assumed equal for all age groups.
 
 #### Antiviral usage
 
