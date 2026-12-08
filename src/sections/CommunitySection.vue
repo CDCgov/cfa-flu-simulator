@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import MitigationSection from "../components/MitigationSection.vue";
+import PresetGroup from "../components/PresetGroup.vue";
 import ParamField from "../components/ParamField.vue";
 import MatrixInput from "../components/MatrixInput.vue";
 import { useParams } from "../composables/useParams";
+import { COMMUNITY_PRESETS } from "../config/presets";
 
 const { params } = useParams();
 const durationMax = computed(() =>
@@ -27,9 +29,15 @@ const durationMax = computed(() =>
       v-model="params.community_duration"
       :max="durationMax"
     />
-    <MatrixInput
-      path="community_effectiveness"
-      v-model="params.community_effectiveness"
-    />
+    <PresetGroup
+      :presets="COMMUNITY_PRESETS"
+      hint="Choose a preset or customize the contact reduction matrix"
+      :start-open="false"
+    >
+      <MatrixInput
+        path="community_effectiveness"
+        v-model="params.community_effectiveness"
+      />
+    </PresetGroup>
   </MitigationSection>
 </template>
