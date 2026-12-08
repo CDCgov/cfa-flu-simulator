@@ -1,7 +1,5 @@
 import { parse } from "smol-toml";
-import populationToml from "./population-presets.toml?raw";
-import viralToml from "./viral-presets.toml?raw";
-import communityToml from "./community-presets.toml?raw";
+import presetsToml from "./presets.toml?raw";
 import type { Parameters } from "../composables/useParams";
 import { DEFAULT_PARAMETERS } from "./uiConfig";
 
@@ -29,22 +27,17 @@ const VIRAL_FIELDS = [
 const COMMUNITY_FIELDS = ["community_effectiveness"];
 
 function loadPresets(
-  file: string,
-  rawToml: string,
+  group: Record<string, { label: string; params?: PresetValues }>,
   fields: string[],
 ): Preset[] {
-  const tables = parse(rawToml) as Record<
-    string,
-    { label: string; params?: PresetValues }
-  >;
   const defaults = DEFAULT_PARAMETERS as unknown as PresetValues;
   const presets: Preset[] = [];
-  for (const [id, table] of Object.entries(tables)) {
+  for (const [id, table] of Object.entries(group)) {
     const overrides = table.params ?? {};
     for (const key of Object.keys(overrides)) {
       // A misspelt key would otherwise be ignored without a trace.
       if (!fields.includes(key)) {
-        throw new Error(`${file}: "${id}" sets unknown field "${key}"`);
+        throw new Error(`Preset "${id}" sets unknown field "${key}"`);
       }
     }
     // Fields a preset leaves out are held at their defaults.
@@ -57,21 +50,21 @@ function loadPresets(
   return presets;
 }
 
+// Parse once at module load
+const allPresets = parse(presetsToml) as Record<
+  string,
+  Record<string, { label: string; params?: PresetValues }>
+>;
+
 export const POPULATION_PRESETS = loadPresets(
-  "population-presets.toml",
-  populationToml,
+  allPresets.population,
   POPULATION_FIELDS,
 );
 
-export const VIRAL_PRESETS = loadPresets(
-  "viral-presets.toml",
-  viralToml,
-  VIRAL_FIELDS,
-);
+export const VIRAL_PRESETS = loadPresets(allPresets.viral, VIRAL_FIELDS);
 
 export const COMMUNITY_PRESETS = loadPresets(
-  "community-presets.toml",
-  communityToml,
+  allPresets.community,
   COMMUNITY_FIELDS,
 );
 
