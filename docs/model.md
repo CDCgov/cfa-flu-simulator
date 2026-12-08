@@ -5,12 +5,12 @@
 This is a Susceptible-Exposed-Infectious-Removed (SEIR) compartmental ordinary differential equations (ODE) model, modified to account for public health interventions including medical countermeasures (vaccination and antivirals) and changes in social contact.
 
 In a compartmental ODE model, individuals move through discrete disease states, with the time spent by individuals in each state exponentially distributed across individuals.
-
 Individuals are assumed to have a constant infectiousness while in the Infectious state.
 This is conceptually equivalent to a person having, while infectious, a fixed probability of infecting each susceptible person they contact.
 Individuals are not infectious at all while in the Susceptible, Exposed, and Removed states.
-
 Removed individuals cannot be re-infected.
+
+Individuals belong to one of two age groups, adults or children.
 
 ### Health outcomes
 
@@ -62,9 +62,10 @@ Inpatient antivirals have no effect on transmission.
 
 #### Changes in social contact
 
-The model assumes that an intervention takes effect on some date, immediately adjusting the contact rate for each pair of groups, and then ends, immediately returning contact rates to their pre-intervention values.
+The model assumes that an intervention takes effect on some date, immediately adjusting the contact rate for each pair of age groups (adult-adult, adult-child, child-child).
+When the intervention ends, the contact rates immediately return to their pre-intervention values.
 
-This factor can be different for different pairs of populations.
+This factor can be different for each pair of age groups.
 For example, school closures may substantially reduce child-child contacts while increasing child-adult contacts.
 
 Each adjustment is a proportional reduction relative to that pair's contact rate without the intervention.
@@ -74,8 +75,6 @@ The adjustments operate on the contact rate between each pair of groups separate
 Reducing one rate does not redistribute contacts to other groups.
 
 ## Detailed model description
-
-The population is divided into (age) groups $i$.
 
 ### States
 
@@ -92,6 +91,8 @@ The key dynamical compartments are:
 - $\mathrm{S2V}_i$: susceptible individuals who have received 2 vaccine doses and completed their second dose-to-protection delay before exposure
 - $\mathrm{E2V}_i$, $\mathrm{I2V}_i$, $\mathrm{R2V}_i$: as above
 
+where $i$ represents age group.
+
 There are other compartments that reflect real epidemiological processes but do not affect transmission:
 
 - $Y^\mathrm{cum}$: cumulative number of symptomatic infections
@@ -100,8 +101,6 @@ There are other compartments that reflect real epidemiological processes but do 
 - $D^\mathrm{pre}$: current number of infected individuals who will die
 - $D^\mathrm{cum}$: cumulative number of deaths
 
-These compartments currently represent the proportion of the total population $N$ that is in each group and disease state.
-
 ### Parameters
 
 #### Model initialization
@@ -109,22 +108,21 @@ These compartments currently represent the proportion of the total population $N
 *See also [below](#model-initialization).*
 
 - $N$: total population size
-- $N_i$: size of each population (so that $N_i/N$ is the proportion of the population in group $i$)
-- $J$: number of people initially infected, distributed across exposed and infectious, and assumed distributed proportionally across groups
-- $\mathrm{RU}_\bullet(0)$: number of people initially immune, assumed distributed proportionally across groups
+- $N_i$: size of each population (so that $N_i/N$ is the proportion of the population in age group $i$)
+- $J$: number of people initially infected, distributed across exposed and infectious, and assumed distributed proportionally across age groups
+- $\mathrm{RU}_\bullet(0)$: number of people initially immune, assumed distributed proportionally across age groups
 
 #### Transmission
 
 - $R_0$: basic reproduction number
 - $\mathbf{C}$: relative contact rate matrix, in the absence of any changes in social contact.
-  The effective contact rate between groups $i$ and $j$ is $\beta c_{ij}$ (i.e., each person in group $i$ would cause $\beta c_{ij}$ infections in group $j$ per unit time if all members of $j$ were fully susceptible).
+  The effective contact rate between age groups $i$ and $j$ is $\beta c_{ij}$ (i.e., each person in group $i$ would cause $\beta c_{ij}$ infections in group $j$ per unit time if all members of $j$ were fully susceptible).
 
 Note that:
 
 - The population-wide average effective contact rate $\beta = R_0 / T_I$ (i.e., the number of onward infections a single infectious person would cause per unit time in a fully susceptible population) is a derived quantity.
 - The user-input matrix is normalized so that the dominant eigenvector of $\mathbf{C}$ is 1.
   This ensures that the population-wide average effective contact rate is $\beta$.
-  The model requires the *effective* contact rate $\beta$ and the *relative* rates $\mathbf{C}$ of contact between members of the groups, but not the absolute contact rates between groups.
 
 #### Times & delays
 
@@ -200,7 +198,7 @@ $$
   \end{gather*}
 $$
 
-Then, split across groups: $\mathrm{EU}_i(0) = \mathrm{EU}_\bullet(0) \times (N_i / N)$, and similarly for the $\mathrm{IU}_i(0)$ and $\mathrm{RU}_i(0)$.
+Then, split across age groups: $\mathrm{EU}_i(0) = \mathrm{EU}_\bullet(0) \times (N_i / N)$, and similarly for the $\mathrm{IU}_i(0)$ and $\mathrm{RU}_i(0)$.
 
 Finally, $\mathrm{SU}_i(0) = N_i - [\mathrm{EU}_i(0) + \mathrm{IU}_i(0) + \mathrm{RU}_i(0)]$.
 
@@ -259,7 +257,7 @@ $$
 $$
 
 Note that symptomatic infections are assumed equally infectious as asymptomatic infections.
-The force of infection on group $i$ (`infection_rate`, modulo a factor of the population fractions) is:
+The force of infection on age group $i$ (`infection_rate`, modulo a factor of the population fractions) is:
 
 $$
   \phi_i(t) = \frac{\beta}{N} \sum_j c_{ij} I^\mathrm{eff}_j(t)
@@ -321,9 +319,9 @@ Define the parameters:
 
 - $t_\mathrm{start}$: time that the intervention starts
 - $\Delta t_\mathrm{duration}$: duration of the intervention
-- $\mathrm{Eff}_{ij}$: proportional reduction in the contact rate between groups $i$ and $j$, assumed constant over the duration, with $\mathrm{Eff}_{ij} = \mathrm{Eff}_{ji}$
+- $\mathrm{Eff}_{ij}$: proportional reduction in the contact rate between age groups $i$ and $j$, assumed constant over the duration, with $\mathrm{Eff}_{ij} = \mathrm{Eff}_{ji}$
 
-During the period $t_\mathrm{start} \leq t < t_\mathrm{start} + \Delta t_\mathrm{duration}$, the effective contact rate between groups $i$ and $j$ changes from $\beta c_{ij}$ to $(1 - \mathrm{Eff}_{ij}) \beta c_{ij}$.
+During the period $t_\mathrm{start} \leq t < t_\mathrm{start} + \Delta t_\mathrm{duration}$, the effective contact rate between age groups $i$ and $j$ changes from $\beta c_{ij}$ to $(1 - \mathrm{Eff}_{ij}) \beta c_{ij}$.
 
 ### Vaccination and antivirals
 
