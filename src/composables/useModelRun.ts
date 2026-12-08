@@ -71,10 +71,10 @@ export function useModelRun(): ModelRun {
     let panicked = false;
     try {
       const mod = await loadWasm();
-      const { fraction_initial_infected, ...modelFields } = params;
+      const { initial_infections_per_million, ...modelFields } = params;
       paramsBuf = deepAssign(paramsBuf, modelFields) as ModelParameters;
       paramsBuf.initial_infections =
-        modelFields.population * fraction_initial_infected;
+        modelFields.population * (initial_infections_per_million / 1_000_000);
       const model = new mod.SEIRModelUnified(paramsBuf);
       try {
         // markRaw: belt-and-suspenders; guarantees the object is never

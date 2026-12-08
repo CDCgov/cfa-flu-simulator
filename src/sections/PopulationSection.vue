@@ -12,6 +12,6 @@ const { params } = useParams();
     hint="Sets the population size. Enter a different size under Advanced settings to use a custom population.">
     <ParamField path="population" v-model="params.population" />
     <ParamField path="fraction_initial_immune" v-model="params.fraction_initial_immune" />
-    <ParamField path="fraction_initial_infected" v-model="params.fraction_initial_infected" />
+    <ParamField path="initial_infections_per_million" v-model="params.initial_infections_per_million" />
   </PresetGroup>
 </template>

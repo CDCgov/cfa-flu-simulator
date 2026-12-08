@@ -11,7 +11,7 @@ import {
 import { useUrlParams } from "cfasim-ui/shared";
 import { allFields, DEFAULT_PARAMETERS, rangePairs } from "../config/uiConfig";
 
-// Flat frontend schema. The initial infected fraction becomes a count at
+// Flat frontend schema. Initial infections per million becomes a count at
 // the WASM boundary; the remaining fields mirror Rust's `Parameters`.
 // Mitigation fields are prefixed (vaccine_, antivirals_, community_)
 // so the whole object round-trips through URL query strings.
@@ -22,7 +22,7 @@ export interface Parameters {
   population_fraction_labels: string[];
   population_fractions: number[];
   contact_matrix: number[];
-  fraction_initial_infected: number;
+  initial_infections_per_million: number;
   fraction_initial_immune: number;
   r0: number;
   latent_period: number;
@@ -84,7 +84,7 @@ export interface WasmModel {
   free: () => void;
 }
 
-export type ModelParameters = Omit<Parameters, "fraction_initial_infected"> & {
+export type ModelParameters = Omit<Parameters, "initial_infections_per_million"> & {
   initial_infections: number;
 };
 
