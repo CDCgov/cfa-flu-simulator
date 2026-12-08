@@ -103,7 +103,7 @@ There are other compartments that reflect real epidemiological processes but do 
 
 ### Parameters
 
-#### Model initialization
+#### Initialization
 
 *See also [below](#model-initialization).*
 
