@@ -51,13 +51,14 @@ step = 1_000_000
 default = 330_000_000
 type = "integer"
 
-[initial_infections]
+[initial_infections_per_million]
 section = "scenario"
-label = "Initial infections"
-tooltip = "Number of people infected at the start of the simulation"
+label = "Initial infections per million population"
+tooltip = "Number of people infected per million population at the start of the simulation"
 min = 0
-step = 100
-default = 1000
+max = 1_000_000
+step = 0.1
+default = 3
 type = "float"
 
 [fraction_initial_immune]
