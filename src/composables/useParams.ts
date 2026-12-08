@@ -12,9 +12,10 @@ import { useUrlParams } from "cfasim-ui/shared";
 import { allFields, DEFAULT_PARAMETERS, rangePairs } from "../config/uiConfig";
 
 // Flat frontend schema. Initial infections per million becomes a count at
-// the WASM boundary; the remaining fields mirror Rust's `Parameters`.
-// Mitigation fields are prefixed (vaccine_, antivirals_, community_)
-// so the whole object round-trips through URL query strings.
+// the WASM boundary. Vaccination doses per 1,000 and campaign duration are
+// transformed to absolute doses and administration rate. The remaining fields
+// mirror Rust's `Parameters`. Mitigation fields are prefixed (vaccine_, antivirals_,
+// community_) so the whole object round-trips through URL query strings.
 export interface Parameters {
   n: number;
   days: number;
@@ -38,8 +39,8 @@ export interface Parameters {
   vaccine_start: number;
   vaccine_dose2_delay: number;
   vaccine_p_get_2_doses: number;
-  vaccine_administration_rate: number;
-  vaccine_doses_available: number;
+  vaccine_doses_per_1000: number;
+  vaccine_duration: number;
   vaccine_ramp_up: number;
   vaccine_ve_s: number;
   vaccine_ve_i: number;
@@ -84,8 +85,13 @@ export interface WasmModel {
   free: () => void;
 }
 
-export type ModelParameters = Omit<Parameters, "initial_infections_per_million"> & {
+export type ModelParameters = Omit<
+  Parameters,
+  "initial_infections_per_million" | "vaccine_doses_per_1000" | "vaccine_duration"
+> & {
   initial_infections: number;
+  vaccine_doses_available: number;
+  vaccine_administration_rate: number;
 };
 
 export interface WasmModule {

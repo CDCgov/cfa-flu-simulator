@@ -71,10 +71,21 @@ export function useModelRun(): ModelRun {
     let panicked = false;
     try {
       const mod = await loadWasm();
-      const { initial_infections_per_million, ...modelFields } = params;
+      const {
+        initial_infections_per_million,
+        vaccine_doses_per_1000,
+        vaccine_duration,
+        ...modelFields
+      } = params;
       paramsBuf = deepAssign(paramsBuf, modelFields) as ModelParameters;
       paramsBuf.initial_infections =
         modelFields.population * (initial_infections_per_million / 1_000_000);
+      paramsBuf.vaccine_doses_available =
+        (vaccine_doses_per_1000 / 1000) * modelFields.population;
+      paramsBuf.vaccine_administration_rate =
+        vaccine_duration > 0
+          ? paramsBuf.vaccine_doses_available / vaccine_duration
+          : 0;
       const model = new mod.SEIRModelUnified(paramsBuf);
       try {
         // markRaw: belt-and-suspenders; guarantees the object is never

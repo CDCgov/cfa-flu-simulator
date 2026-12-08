@@ -168,24 +168,23 @@ default = 100
 type = "integer"
 slider = true
 
-[vaccine_doses_available]
+[vaccine_duration]
 section = "vaccine"
-label = "Total doses available"
-tooltip = "Total number of vaccine doses available during the simulation"
-min = 0
-step = 1_000_000
-default = 165_000_000
+label = "Duration of vaccination campaign (days)"
+tooltip = "Number of days over which the available doses are administered. The administration rate is calculated as total doses divided by duration."
+min = 1
+max = 365
+step = 1
+default = 55
 type = "integer"
 slider = true
 
-[vaccine_administration_rate]
+[vaccine_doses_per_1000]
 section = "vaccine"
-label = "Administration rate"
-tooltip = "Maximum number of vaccine doses that can be administered per day"
+label = "Available doses per 1,000 population"
+tooltip = "Number of vaccine doses available per 1,000 people. For a one-dose vaccine, this ranges from 0 to 1,000 (covering everyone once). For a two-dose vaccine, this ranges from 0 to 2,000 (covering everyone twice)."
 min = 0
-max = 30_000_000
-step = 1_000_000
-default = 3_000_000
+default = 500
 type = "integer"
 slider = true
 

@@ -129,28 +129,31 @@ function buildAreaSections(
     return best;
   };
 
-  if (
-    params.vaccine_enabled &&
-    params.vaccine_administration_rate > 0 &&
-    params.vaccine_doses_available > 0
-  ) {
-    const campaignDays =
-      params.vaccine_doses_available / params.vaccine_administration_rate;
-    const startDay = params.vaccine_start;
-    const endDay = Math.min(params.days, startDay + campaignDays);
-    if (endDay > startDay) {
-      sections.push({
-        seriesIndex,
-        startIndex: atDay(startDay),
-        endIndex: atDay(endDay),
-        color: "var(--accent)",
-        opacity: 0.18,
-        label: `Day ${Math.round(startDay)}–${Math.round(endDay)}`,
-        description: `${formatDoses(params.vaccine_doses_available)} vaccines administered`,
-        legend,
-        inlineLabelStyle: SECTION_LABEL_STYLE,
-        inlineDescriptionStyle: SECTION_LABEL_STYLE,
-      });
+  if (params.vaccine_enabled && params.vaccine_duration > 0) {
+    const vaccine_doses_available =
+      (params.vaccine_doses_per_1000 / 1000) * params.population;
+    const vaccine_administration_rate =
+      vaccine_doses_available / params.vaccine_duration;
+
+    if (vaccine_doses_available > 0 && vaccine_administration_rate > 0) {
+      const campaignDays =
+        vaccine_doses_available / vaccine_administration_rate;
+      const startDay = params.vaccine_start + params.vaccine_ramp_up;
+      const endDay = Math.min(params.days, startDay + campaignDays);
+      if (endDay > startDay) {
+        sections.push({
+          seriesIndex,
+          startIndex: atDay(startDay),
+          endIndex: atDay(endDay),
+          color: "var(--accent)",
+          opacity: 0.18,
+          label: `Day ${Math.round(startDay)}–${Math.round(endDay)}`,
+          description: `${formatDoses(vaccine_doses_available)} vaccines administered`,
+          legend,
+          inlineLabelStyle: SECTION_LABEL_STYLE,
+          inlineDescriptionStyle: SECTION_LABEL_STYLE,
+        });
+      }
     }
   }
 

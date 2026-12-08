@@ -21,9 +21,9 @@ const dosesString = computed({
   },
 });
 
-// VE_SP = 1 - (1 - VE_S)(1 - VE_P): overall protection against symptomatic
-// disease, combining protection from infection with protection from symptoms
-// given infection. A readout per dose, since the editable fields determine it.
+// Max doses per 1000 depends on dose count
+const dosesPerMaxLimit = computed(() => (twoDose.value ? 2000 : 1000));
+
 const overall = computed(() => {
   const doses = [
     {
@@ -47,20 +47,21 @@ const overall = computed(() => {
     :enabled="params.vaccine_enabled"
     @update:enabled="params.vaccine_enabled = $event"
   >
+    <ParamField path="vaccine_start" v-model="params.vaccine_start" :max="params.days" />
+    <ParamField
+      path="vaccine_duration"
+      v-model="params.vaccine_duration"
+      :max="params.days"
+    />
     <SelectBox
       :label="dosesCfg.label"
       v-model="dosesString"
       :options="dosesOptions"
     />
-    <ParamField path="vaccine_start" v-model="params.vaccine_start" :max="params.days" />
     <ParamField
-      path="vaccine_doses_available"
-      v-model="params.vaccine_doses_available"
-      :max="params.population"
-    />
-    <ParamField
-      path="vaccine_administration_rate"
-      v-model="params.vaccine_administration_rate"
+      path="vaccine_doses_per_1000"
+      v-model="params.vaccine_doses_per_1000"
+      :max="dosesPerMaxLimit"
     />
     <template v-if="twoDose">
       <ParamField
