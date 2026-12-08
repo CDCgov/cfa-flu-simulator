@@ -115,8 +115,8 @@ These compartments currently represent the proportion of the total population $N
 
 #### Transmission
 
-- $R_0$: Basic reproduction number
-- $\mathbf{C}$: Relative contact rate matrix, in the absence of any changes in social contact.
+- $R_0$: basic reproduction number
+- $\mathbf{C}$: relative contact rate matrix, in the absence of any changes in social contact.
   The effective contact rate between groups $i$ and $j$ is $\beta c_{ij}$ (i.e., each person in group $i$ would cause $\beta c_{ij}$ infections in group $j$ per unit time if all members of $j$ were fully susceptible).
 
 Note that:
@@ -164,9 +164,9 @@ Note:
 
 #### Antiviral effectiveness
 
-- $\mathrm{AVE}_I$: Antiviral effectiveness for onward transmission
-- $\mathrm{AVE}_H$: Effectiveness for progression to hospitalization given symptomatic infection
-- $\mathrm{AVE}_D$: Effectiveness for progression to death given hospitalization.
+- $\mathrm{AVE}_I$: antiviral effectiveness for onward transmission
+- $\mathrm{AVE}_H$: effectiveness for progression to hospitalization given symptomatic infection
+- $\mathrm{AVE}_D$: effectiveness for progression to death given hospitalization.
 
 Note:
 
@@ -176,11 +176,11 @@ Note:
 
 #### Health outcomes
 
-- $\mathrm{FS}_i$: Fraction symptomatic, i.e., proportion of infections that are symptomatic.
+- $\mathrm{FS}_i$: fraction symptomatic, i.e., proportion of infections that are symptomatic.
   Symptomatic and asymptomatic cases are assumed otherwise equal (e.g., equally infectious) so that this fraction does not affect transmission (except via interventions that depend on symptoms).
-- $\mathrm{SHR}_i$: Symptomatic infection-hospitalization ratio, i.e., proportion of symptomatic infections that result in hospitalization.
+- $\mathrm{SHR}_i$: symptomatic infection-hospitalization ratio, i.e., proportion of symptomatic infections that result in hospitalization.
   (This is not the *case*-hospitalization ratio, which depends on case ascertainment.)
-- $\mathrm{HFR}_i$: Hospitalization-fatality ratio, i.e., proportion of hospitalizations that end in death.
+- $\mathrm{HFR}_i$: hospitalization-fatality ratio, i.e., proportion of hospitalizations that end in death.
   All deaths are assumed to occur among hospitalized individuals.
 
 ### Model initialization
@@ -261,7 +261,7 @@ Note that symptomatic infections are assumed equally infectious as asymptomatic 
 The force of infection on group $i$ (`infection_rate`, modulo a factor of the population fractions) is:
 
 $$
-  \phi_i(t) = \frac{\beta}{N} \sum_j C_{ij} I^\mathrm{eff}_j(t)
+  \phi_i(t) = \frac{\beta}{N} \sum_j c_{ij} I^\mathrm{eff}_j(t)
 $$
 
 Note that $\beta$ is divided by $N$ to convert from numbers of people (in terms of which $R_0$ is defined) to proportions so that the fluxes from susceptible to exposed are:
@@ -322,7 +322,7 @@ Define the parameters:
 - $\Delta t_\mathrm{duration}$: duration of the intervention
 - $\mathrm{Eff}_{ij}$: proportional reduction in the contact rate between groups $i$ and $j$, assumed constant over the duration, with $\mathrm{Eff}_{ij} = \mathrm{Eff}_{ji}$
 
-During the period $t_\mathrm{start} \leq t < t_\mathrm{start} + \Delta t_\mathrm{duration}$, the effective contact rate between groups $i$ and $j$ changes from $\beta C_{ij}$ to $(1 - \mathrm{Eff}_{ij}) \beta C_{ij}$.
+During the period $t_\mathrm{start} \leq t < t_\mathrm{start} + \Delta t_\mathrm{duration}$, the effective contact rate between groups $i$ and $j$ changes from $\beta c_{ij}$ to $(1 - \mathrm{Eff}_{ij}) \beta c_{ij}$.
 
 ### Vaccination and antivirals
 
