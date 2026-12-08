@@ -362,6 +362,17 @@ default = 1.0
 type = "percent"
 slider = true
 
+[antivirals_start]
+section = "antivirals"
+label = "Start of antiviral availability"
+tooltip = "Simulation day on which antivirals become available; they remain available for all subsequent days"
+min = 0
+max = 200
+step = 1
+default = 50
+type = "integer"
+slider = true
+
 # ---- COMMUNITY -------------------------------------------------------------
 
 [community_start]

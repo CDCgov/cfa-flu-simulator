@@ -173,6 +173,22 @@ function buildAreaSections(
     });
   }
 
+  if (params.antivirals_enabled) {
+    const startIdx = atDay(params.antivirals_start);
+    sections.push({
+      seriesIndex,
+      startIndex: startIdx,
+      endIndex: startIdx,
+      color: "#10b981",
+      opacity: 1,
+      label: `Day ${Math.round(params.antivirals_start)}`,
+      description: "Antivirals available",
+      legend,
+      inlineLabelStyle: SECTION_LABEL_STYLE,
+      inlineDescriptionStyle: SECTION_LABEL_STYLE,
+    });
+  }
+
   return sections;
 }
 

@@ -54,6 +54,7 @@ export interface Parameters {
   antivirals_ave_i: number;
   antivirals_ave_p_hosp: number;
   antivirals_ave_p_death: number;
+  antivirals_start: number;
 
   community_enabled: boolean;
   community_start: number;

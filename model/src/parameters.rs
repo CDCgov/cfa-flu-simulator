@@ -51,6 +51,7 @@ pub struct Parameters {
     pub vaccine_ve_2p: f64,
 
     pub antivirals_enabled: bool,
+    pub antivirals_start: f64,
     pub antivirals_fraction_outpatient: f64,
     pub antivirals_fraction_inpatient: f64,
     pub antivirals_ave_i: f64,
@@ -183,6 +184,7 @@ impl<const N: usize> TryFrom<Parameters> for ParametersTyped<N> {
         };
         let antivirals = AntiviralsParams {
             enabled: params.antivirals_enabled,
+            start: params.antivirals_start,
             fraction_outpatient: params.antivirals_fraction_outpatient,
             fraction_inpatient: params.antivirals_fraction_inpatient,
             ave_i: params.antivirals_ave_i,
@@ -259,6 +261,7 @@ impl<const N: usize> From<ParametersTyped<N>> for Parameters {
             vaccine_ve_2p: v.ve_2p,
 
             antivirals_enabled: a.enabled,
+            antivirals_start: a.start,
             antivirals_fraction_outpatient: a.fraction_outpatient,
             antivirals_fraction_inpatient: a.fraction_inpatient,
             antivirals_ave_i: a.ave_i,

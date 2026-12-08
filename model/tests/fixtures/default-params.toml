@@ -43,6 +43,7 @@ vaccine_ve_2p = 0.75
 
 # Antivirals
 antivirals_enabled = false
+antivirals_start = 0.0
 antivirals_fraction_outpatient = 0.10
 antivirals_fraction_inpatient = 1.0
 antivirals_ave_i = 0.30

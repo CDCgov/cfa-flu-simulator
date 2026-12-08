@@ -13,23 +13,25 @@ pub struct AVE<const N: usize> {
 }
 
 impl<const N: usize> AVE<N> {
-    fn new(params: &ParametersTyped<N>) -> Self {
+    fn compute_at_time(params: &ParametersTyped<N>, time: f64) -> Self {
         let av_params = &params.mitigations.antivirals;
         let zeros = SVector::<f64, N>::from_element(0.0);
 
-        let pop_eff_i_given_symp = if av_params.enabled {
+        let av_active = av_params.enabled && time >= av_params.start;
+
+        let pop_eff_i_given_symp = if av_active {
             SVector::<f64, N>::from_element(av_params.fraction_outpatient * av_params.ave_i)
         } else {
             zeros
         };
 
-        let pop_eff_p_hosp_given_symp = if av_params.enabled {
+        let pop_eff_p_hosp_given_symp = if av_active {
             SVector::<f64, N>::from_element(av_params.fraction_outpatient * av_params.ave_p_hosp)
         } else {
             zeros
         };
 
-        let pop_eff_p_death_given_hosp = if av_params.enabled {
+        let pop_eff_p_death_given_hosp = if av_active {
             SVector::<f64, N>::from_element(av_params.fraction_inpatient * av_params.ave_p_death)
         } else {
             zeros
@@ -46,7 +48,6 @@ impl<const N: usize> AVE<N> {
 pub struct SEIRModel<const N: usize> {
     pub(crate) parameters: ParametersTyped<N>,
     contact_matrix_normalization: f64,
-    ave: AVE<N>,
 }
 
 macro_rules! make_state {
@@ -115,11 +116,9 @@ impl<const N: usize> SEIRModel<N> {
     pub(crate) fn new(parameters: ParametersTyped<N>) -> Self {
         let contact_matrix = parameters.contact_matrix;
         let (eigenvalue, _) = get_dominant_eigendata(&contact_matrix);
-        let ave = AVE::new(&parameters);
         SEIRModel {
             parameters,
             contact_matrix_normalization: eigenvalue,
-            ave,
         }
     }
 }
@@ -259,13 +258,14 @@ where
 
         // initial I's contribute toward hosps and deaths
         let ones = SVector::<f64, N>::from_element(1.0);
+        let ave_at_init = AVE::compute_at_time(&self.parameters, 0.0);
         let initial_pre_h = initial_i
             .component_mul(&self.parameters.p_symp_given_inf)
             .component_mul(&self.parameters.p_hosp_given_symp)
-            .component_mul(&(ones - self.ave.pop_eff_p_hosp_given_symp));
+            .component_mul(&(ones - ave_at_init.pop_eff_p_hosp_given_symp));
         let initial_pre_d = initial_pre_h
             .component_mul(&self.parameters.p_death_given_hosp)
-            .component_mul(&(ones - self.ave.pop_eff_p_death_given_hosp));
+            .component_mul(&(ones - ave_at_init.pop_eff_p_death_given_hosp));
         initial_state.set_pre_h(&initial_pre_h);
         initial_state.set_pre_d(&initial_pre_d);
 
@@ -353,7 +353,8 @@ impl<const N: usize> System<f64, State<N>> for &SEIRModel<N> {
         let beta = self.parameters.r0 / self.parameters.infectious_period;
         let ones = SVector::<f64, N>::from_element(1.0);
         let p_symp_given_inf = &self.parameters.p_symp_given_inf;
-        let antiviral_reduction = &self.ave.pop_eff_i_given_symp;
+        let ave_at_time = AVE::compute_at_time(&self.parameters, x);
+        let antiviral_reduction = &ave_at_time.pop_eff_i_given_symp;
         let i_effective = effective_infectious(&i, 0.0, 0.0, p_symp_given_inf, antiviral_reduction)
             + effective_infectious(
                 &iv,
@@ -425,12 +426,12 @@ impl<const N: usize> System<f64, State<N>> for &SEIRModel<N> {
         // hospitalizations
         let dto_pre_h = dsymp
             .component_mul(&self.parameters.p_hosp_given_symp)
-            .component_mul(&(ones - self.ave.pop_eff_p_hosp_given_symp));
+            .component_mul(&(ones - ave_at_time.pop_eff_p_hosp_given_symp));
         let dpre_h_to_h_cum = pre_h / self.parameters.inf_hosp_delay;
         // deaths
         let dto_pre_d = dto_pre_h
             .component_mul(&self.parameters.p_death_given_hosp)
-            .component_mul(&(ones - self.ave.pop_eff_p_death_given_hosp));
+            .component_mul(&(ones - ave_at_time.pop_eff_p_death_given_hosp));
         let dpre_d_to_d_cum = pre_d / self.parameters.inf_death_delay;
 
         dy.set_s(&-(ds_to_e + ds_to_sv));
@@ -759,6 +760,7 @@ mod test {
         };
         params.mitigations.antivirals = AntiviralsParams {
             enabled: true,
+            start: 0.0,
             ave_i: 0.5,
             ave_p_hosp: 0.5,
             ave_p_death: 0.0,

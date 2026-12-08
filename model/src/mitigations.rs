@@ -25,6 +25,7 @@ pub(crate) struct VaccineParams {
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct AntiviralsParams {
     pub enabled: bool,
+    pub start: f64,
     pub fraction_outpatient: f64,
     pub fraction_inpatient: f64,
     pub ave_i: f64,
@@ -68,6 +69,7 @@ impl<const N: usize> Default for MitigationParamsTyped<N> {
             },
             antivirals: AntiviralsParams {
                 enabled: false,
+                start: 0.0,
                 ave_i: 0.30,
                 ave_p_hosp: 0.20,
                 ave_p_death: 0.1,
