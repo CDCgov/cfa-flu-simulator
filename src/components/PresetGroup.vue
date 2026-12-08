@@ -9,6 +9,7 @@ import { findMatchingPreset, type Preset } from "../config/presets";
 const props = defineProps<{
   presets: Preset[];
   hint: string;
+  startOpen?: boolean;
 }>();
 
 const { params } = useParams();
@@ -29,12 +30,11 @@ const selected = computed({
   },
 });
 
-// Custom values are only visible in the advanced fields, so those start
-// open, and reopen when a reset or import lands on Custom. Picking a preset
-// leaves the section as the user had it.
-const advancedOpen = ref(!matching.value);
+// Advanced settings start closed by default, or open if startOpen=true.
+// If Custom state is detected (no matching preset), optionally reopen.
+const advancedOpen = ref(props.startOpen ?? !matching.value);
 watch(matching, (preset) => {
-  if (!preset) advancedOpen.value = true;
+  if (!preset && (props.startOpen ?? true)) advancedOpen.value = true;
 });
 </script>
 
@@ -60,3 +60,4 @@ watch(matching, (preset) => {
   gap: var(--space-3);
 }
 </style>
+

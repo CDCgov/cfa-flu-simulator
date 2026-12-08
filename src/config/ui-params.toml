@@ -393,7 +393,7 @@ tooltip = "Proportional reduction in the absolute contact rate within or between
 min = -1
 max = 1
 step = 0.1
-default = [0.5, -0.10, -0.10, 0.0]
+default = [0.5, 0.0, 0.0, 0.0]
 type = "percent"
 matrix = true
 

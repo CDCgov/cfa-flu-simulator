@@ -1,6 +1,7 @@
 import { parse } from "smol-toml";
 import populationToml from "./population-presets.toml?raw";
 import viralToml from "./viral-presets.toml?raw";
+import communityToml from "./community-presets.toml?raw";
 import type { Parameters } from "../composables/useParams";
 import { DEFAULT_PARAMETERS } from "./uiConfig";
 
@@ -24,6 +25,8 @@ const VIRAL_FIELDS = [
   "p_hosp_given_symp",
   "p_death_given_hosp",
 ];
+
+const COMMUNITY_FIELDS = ["community_effectiveness"];
 
 function loadPresets(
   file: string,
@@ -64,6 +67,12 @@ export const VIRAL_PRESETS = loadPresets(
   "viral-presets.toml",
   viralToml,
   VIRAL_FIELDS,
+);
+
+export const COMMUNITY_PRESETS = loadPresets(
+  "community-presets.toml",
+  communityToml,
+  COMMUNITY_FIELDS,
 );
 
 // Values that went through the URL or a slider can differ from the TOML
