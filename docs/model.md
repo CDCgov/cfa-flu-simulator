@@ -150,7 +150,7 @@ Note that:
 - $\mathrm{VE}_{P,Y|I}$: effectiveness for symptoms given infection.
 - $\mathrm{VE}_{2S}$, etc.: effectiveness of two doses (N.B.: this is not an incremental quantity; we expect $\mathrm{VE}_{2S} \geq \mathrm{VE}_S$)
 
-Note:
+Note that:
 
 - Vaccination protects against hospitalization and death via protection against symptomatic infection.
   Vaccination is assumed to provide no *additional* protection against hospitalization and death.
@@ -169,7 +169,7 @@ Note:
 - $\mathrm{AVE}_H$: effectiveness for progression to hospitalization given symptomatic infection
 - $\mathrm{AVE}_D$: effectiveness for progression to death given hospitalization.
 
-Note:
+Note that:
 
 - Outpatient and inpatient antivirals are considered sufficiently different that individuals can receive both and they have independent effects.
 - All deaths are assumed to occur among hospitalized individuals, so the protection against death given symptomatic infection is the combination of $\mathrm{AVE}_H$ and $\mathrm{AVE}_D$.
