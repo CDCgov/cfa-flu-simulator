@@ -136,7 +136,7 @@ function buildAreaSections(
   ) {
     const campaignDays =
       params.vaccine_doses_available / params.vaccine_administration_rate;
-    const startDay = params.vaccine_start + params.vaccine_ramp_up;
+    const startDay = params.vaccine_start;
     const endDay = Math.min(params.days, startDay + campaignDays);
     if (endDay > startDay) {
       sections.push({
