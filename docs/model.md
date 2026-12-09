@@ -42,6 +42,8 @@ If the vaccine is two-dose, then upon completing the second dose-to-protection d
 
 #### Antivirals
 
+Antivirals are available starting on a specified day and remain available for the remainder of the simulation.
+
 Antivirals have two effects: they can prevent onward transmission and can prevent progression to more severe disease.
 In the model, people with symptomatic infections can receive outpatient antivirals, and hospitalized people can receive inpatient antivirals.
 
@@ -62,7 +64,7 @@ Inpatient antivirals have no effect on transmission.
 
 #### Changes in social contact
 
-The model assumes that an intervention takes effect on some date, immediately adjusting the contact rate for each pair of age groups (adult-adult, adult-child, child-child).
+The model assumes that an intervention takes effect on some day, immediately adjusting the contact rate for each pair of age groups (adult-adult, adult-child, child-child).
 When the intervention ends, the contact rates immediately return to their pre-intervention values.
 
 This factor can be different for each pair of age groups.
@@ -122,7 +124,7 @@ Note that:
 - The user-input matrix is normalized so that the dominant eigenvalue of $\mathbf{C}$ is 1.
   This ensures that the population-wide average effective contact rate is $\beta$.
 
-#### Times & delays
+#### Periods & delays
 
 - $T_E$: mean duration of latent period
 - $T_I$: mean duration of infectious period
@@ -154,6 +156,7 @@ Note that:
 
 #### Antiviral usage
 
+- $t_A$: start of antiviral availability
 - $A_\mathrm{op}$: proportion of symptomatic but not (yet) hospitalized people who receive antivirals.
   This probability is a combination of seeking care, being diagnosed, getting an antiviral prescribed, and adhering to the regimen.
   ("op" is for "outpatient".)
@@ -249,9 +252,18 @@ Under the default vaccine assumptions, the effective number of infectious people
 
 $$
   I^\mathrm{eff}_j(t)
-  = \mathrm{IU}_j(t) \times (1 - \mathrm{FS}_j A_\mathrm{op} \mathrm{AVE}_I)
+  = \mathrm{IU}_j(t) \times [1 - \mathrm{FS}^\mathrm{eff}_j(t)]
     + \mathrm{IV}_j(t)
-    \times \left[ 1 - \mathrm{FS}_j (1 - \mathrm{VE}_P) A_\mathrm{op} \mathrm{AVE}_I \right]
+    \times \left[ 1 - (1 - \mathrm{VE}_P) \times \mathrm{FS}^\mathrm{eff}_j(t) \right]
+$$
+
+where the effective symptomatic fraction is:
+
+$$
+  \mathrm{FS}^\mathrm{eff}_j(t) = \begin{cases}
+                                    \mathrm{FS}_j                              & t < t_A    \\
+                                    \mathrm{FS}_j A_\mathrm{op} \mathrm{AVE}_I & t \geq t_A \\
+                                  \end{cases}
 $$
 
 Note that symptomatic infections are assumed equally infectious as asymptomatic infections.
@@ -298,7 +310,7 @@ $$
     \times \left[ f(t, \mathrm{EU}_i, \mathrm{IU}_i) + (1 - \mathrm{VE}_P) f(t, \mathrm{EV}_i, \mathrm{IV}_i) \right]
 $$
 
-The numbers of hospitalizations and deaths are:
+The numbers of hospitalizations and deaths (in the presence of antivirals) are:
 
 $$
   \begin{align*}
@@ -309,8 +321,6 @@ $$
   \end{align*}
 $$
 
-## Interventions
-
 ### Changes in social contact
 
 Define the parameters:
@@ -320,10 +330,6 @@ Define the parameters:
 - $\mathrm{Eff}_{ij}$: proportional reduction in the contact rate between age groups $i$ and $j$, assumed constant over the duration, with $\mathrm{Eff}_{ij} = \mathrm{Eff}_{ji}$
 
 During the period $t_\mathrm{start} \leq t < t_\mathrm{start} + \Delta t_\mathrm{duration}$, the effective contact rate between age groups $i$ and $j$ changes from $\beta c_{ij}$ to $(1 - \mathrm{Eff}_{ij}) \beta c_{ij}$.
-
-### Vaccination and antivirals
-
-See the base model description above.
 
 ## References
 
