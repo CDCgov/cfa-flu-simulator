@@ -21,6 +21,9 @@ const dosesString = computed({
   },
 });
 
+// Maximum administration rate is 10% of population per day
+const adminRateMax = computed(() => params.population * 0.1);
+
 // VE_SP = 1 - (1 - VE_S)(1 - VE_P): overall protection against symptomatic
 // disease, combining protection from infection with protection from symptoms
 // given infection. A readout per dose, since the editable fields determine it.
@@ -61,6 +64,7 @@ const overall = computed(() => {
     <ParamField
       path="vaccine_administration_rate"
       v-model="params.vaccine_administration_rate"
+      :max="adminRateMax"
     />
     <template v-if="twoDose">
       <ParamField

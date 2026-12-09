@@ -13,7 +13,11 @@ export interface Preset {
   params: PresetValues;
 }
 
-const POPULATION_FIELDS = ["population"];
+const POPULATION_FIELDS = [
+  "population",
+  "vaccine_doses_available",
+  "vaccine_administration_rate",
+];
 
 const VIRAL_FIELDS = [
   "r0",
@@ -25,6 +29,9 @@ const VIRAL_FIELDS = [
 ];
 
 const COMMUNITY_FIELDS = ["community_effectiveness"];
+
+// Export field arrays for preset matching
+export { POPULATION_FIELDS, VIRAL_FIELDS, COMMUNITY_FIELDS };
 
 function loadPresets(
   group: Record<string, { label: string; params?: PresetValues }>,
@@ -81,15 +88,87 @@ function sameValue(a: PresetValue, b: PresetValue): boolean {
   );
 }
 
-/** The preset whose values all equal the current parameters, if any. */
+/**
+ * The preset whose values all equal the current parameters, if any.
+ * Only checks fields defined in the given fields array (the preset's group).
+ * This ensures that changing fields in one group doesn't flip presets in another group.
+ */
 export function findMatchingPreset(
   presets: Preset[],
   params: Parameters,
+  fields: string[],
 ): Preset | undefined {
   const current = params as unknown as PresetValues;
-  return presets.find((preset) =>
-    Object.entries(preset.params).every(([key, value]) =>
-      sameValue(current[key], value),
-    ),
-  );
+  const defaults = DEFAULT_PARAMETERS as unknown as PresetValues;
+
+  return presets.find((preset) => {
+    // Check only the fields relevant to this preset group
+    return fields.every((key) => {
+      // Apply the same conditional logic as applyPreset() for vaccines
+      if (
+        (key === "vaccine_doses_available" ||
+          key === "vaccine_administration_rate") &&
+        (params.vaccine_doses_available !== defaults.vaccine_doses_available ||
+          params.vaccine_administration_rate !== defaults.vaccine_administration_rate)
+      ) {
+        // User has customized vaccines, don't require them to match
+        return true;
+      }
+
+      // For other fields, check that current params match the preset
+      return sameValue(current[key], preset.params[key]);
+    });
+  });
 }
+
+/**
+ * Apply a preset to current parameters, with conditional logic for vaccines.
+ * Vaccine fields (vaccine_doses_available, vaccine_administration_rate) are only
+ * applied if they haven't been edited since the last preset was applied.
+ * This allows population presets to scale vaccination parameters when switching
+ * between population presets, while preserving any manual user adjustments.
+ */
+export function applyPreset(
+  preset: Preset,
+  currentParams: Parameters,
+  lastAppliedPreset?: Preset,
+): PresetValues {
+  const result = { ...preset.params };
+  const defaults = DEFAULT_PARAMETERS as unknown as PresetValues;
+
+  // For population presets, only apply vaccine values if they haven't been edited
+  // since the last preset was applied. We detect "not edited" by checking if
+  // current values match the last preset's vaccine values (or defaults if no prior preset).
+  if (lastAppliedPreset) {
+    const lastVaccines = lastAppliedPreset.params as unknown as Record<
+      string,
+      number | undefined
+    >;
+    const dosesUnchanged =
+      currentParams.vaccine_doses_available ===
+      (lastVaccines.vaccine_doses_available ??
+        defaults.vaccine_doses_available);
+    const rateUnchanged =
+      currentParams.vaccine_administration_rate ===
+      (lastVaccines.vaccine_administration_rate ??
+        defaults.vaccine_administration_rate);
+
+    if (!dosesUnchanged || !rateUnchanged) {
+      // User has edited vaccines since the last preset, don't override
+      delete result.vaccine_doses_available;
+      delete result.vaccine_administration_rate;
+    }
+  } else {
+    // No prior preset; only apply vaccines if at their defaults
+    if (
+      currentParams.vaccine_doses_available !== defaults.vaccine_doses_available ||
+      currentParams.vaccine_administration_rate !== defaults.vaccine_administration_rate
+    ) {
+      delete result.vaccine_doses_available;
+      delete result.vaccine_administration_rate;
+    }
+  }
+
+  return result;
+}
+

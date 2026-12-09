@@ -173,8 +173,8 @@ section = "vaccine"
 label = "Total doses available"
 tooltip = "Total number of vaccine doses available during the simulation"
 min = 0
-step = 1_000_000
-default = 165_000_000
+step = 10_000
+default = 165_000_000 # note this should match the population preset
 type = "integer"
 slider = true
 
@@ -183,9 +183,9 @@ section = "vaccine"
 label = "Administration rate"
 tooltip = "Maximum number of vaccine doses that can be administered per day"
 min = 0
-max = 30_000_000
-step = 1_000_000
-default = 3_000_000
+max = 33_000_000
+step = 1_000
+default = 3_300_000 # note this should match the population preset
 type = "integer"
 slider = true
 

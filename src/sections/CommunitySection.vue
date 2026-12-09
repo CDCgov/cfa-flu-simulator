@@ -5,7 +5,7 @@ import PresetGroup from "../components/PresetGroup.vue";
 import ParamField from "../components/ParamField.vue";
 import MatrixInput from "../components/MatrixInput.vue";
 import { useParams } from "../composables/useParams";
-import { COMMUNITY_PRESETS } from "../config/presets";
+import { COMMUNITY_PRESETS, COMMUNITY_FIELDS } from "../config/presets";
 
 const { params } = useParams();
 const durationMax = computed(() =>
@@ -31,6 +31,7 @@ const durationMax = computed(() =>
     />
     <PresetGroup
       :presets="COMMUNITY_PRESETS"
+      :fields="COMMUNITY_FIELDS"
       hint="Choose a preset or customize the contact reduction matrix"
       :start-open="false"
     >
