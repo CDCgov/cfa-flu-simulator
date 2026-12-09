@@ -146,7 +146,7 @@ function buildAreaSections(
         color: "var(--accent)",
         opacity: 0.18,
         label: `Day ${Math.round(startDay)}–${Math.round(endDay)}`,
-        description: `${formatDoses(params.vaccine_doses_available)} vaccines administered`,
+        description: `${formatDoses(params.vaccine_doses_available)} vaccine doses administered`,
         legend,
         inlineLabelStyle: SECTION_LABEL_STYLE,
         inlineDescriptionStyle: SECTION_LABEL_STYLE,
