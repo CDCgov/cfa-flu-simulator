@@ -243,10 +243,10 @@ slider = true
 
 [vaccine_ve_p]
 section = "vaccine"
-label = "Vaccine effectiveness against symptomatic illness"
+label = "Vaccine effectiveness against progression to symptomatic illness"
 tooltip = "Proportional reduction in the probability of developing symptoms among people who become infected after vaccine protection develops"
 range_with = "vaccine_ve_2p"
-range_label = "Vaccine effectiveness against symptomatic illness (1st and 2nd dose)"
+range_label = "Vaccine effectiveness against progression to symptomatic illness (1st and 2nd dose)"
 range_tooltip = "Proportional reduction in the probability of developing symptoms among people who become infected after vaccine protection develops. The left handle is the effect after the first dose, the right handle after the second."
 min = 0
 max = 1
