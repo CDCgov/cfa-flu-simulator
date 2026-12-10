@@ -109,7 +109,7 @@ export default defineConfig({
       process.env.CONTACT_EMAIL ?? "Contact.CFA@cdc.gov",
     ),
     __BEHIND_THE_MODEL_URL__: JSON.stringify(
-      process.env.BEHIND_THE_MODEL_URL ?? "https://example.com",
+      process.env.BEHIND_THE_MODEL_URL ?? "",
     ),
   },
   plugins: [vue(), cfasimWasm(), markdownHtml()],

@@ -66,9 +66,12 @@ function handleTabChange(value: string | undefined) {
         illustrative scenario comparisons and are not exact forecasts for any community.
 
         Hover over the
-        <Hint text="" /> icons for more information about each parameter, and read our
-        <a :href="behindTheModelUrl">Behind the Model</a> to learn more
-        about the modeling methods.
+        <Hint text="" /> icons for more information about each parameter.
+        <template v-if="behindTheModelUrl">
+          Read our
+          <a :href="behindTheModelUrl">Behind the Model</a> to learn more
+          about the modeling methods.
+        </template>
       </p>
       <template v-if="ready">
         <Button class="sidebar-reset" variant="neutral" @click="handleReset">Reset</Button>
