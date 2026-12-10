@@ -2,7 +2,11 @@
 import { computed, ref, watch } from "vue";
 import { Expander, SelectBox } from "cfasim-ui/components";
 import { useParams } from "../composables/useParams";
-import { findMatchingPreset, type Preset } from "../config/presets";
+import {
+  findMatchingPreset,
+  presetValuesToApply,
+  type Preset,
+} from "../config/presets";
 
 // A preset dropdown over the fields it controls, which go in the default
 // slot and render under a collapsible "Advanced settings" header.
@@ -26,7 +30,9 @@ const selected = computed({
   get: () => matching.value?.id ?? "",
   set: (id: string | undefined) => {
     const preset = props.presets.find((candidate) => candidate.id === id);
-    if (preset) Object.assign(params, structuredClone(preset.params));
+    if (!preset) return;
+    const values = presetValuesToApply(preset, props.presets, params);
+    Object.assign(params, structuredClone(values));
   },
 });
 
