@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useParams } from "../composables/useParams";
-import { VIRAL_PRESETS, VIRAL_FIELDS } from "../config/presets";
+import { VIRAL_PRESETS } from "../config/presets";
 import ParamField from "../components/ParamField.vue";
 import GroupEditor from "../components/GroupEditor.vue";
 import PresetGroup from "../components/PresetGroup.vue";
@@ -11,7 +11,6 @@ const { params } = useParams();
 <template>
   <PresetGroup
     :presets="VIRAL_PRESETS"
-    :fields="VIRAL_FIELDS"
     hint="Sets the transmission and severity assumptions to values resembling a past influenza pandemic. Each value can be adjusted under Advanced settings, which switches the preset to Custom."
   >
     <ParamField path="r0" v-model="params.r0" />

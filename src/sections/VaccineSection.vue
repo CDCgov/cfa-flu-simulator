@@ -21,8 +21,9 @@ const dosesString = computed({
   },
 });
 
-// Maximum administration rate is 10% of population per day
-const adminRateMax = computed(() => params.population * 0.1);
+// Maximum administration rate is 10% of population per day, kept whole
+// because the field is an integer.
+const adminRateMax = computed(() => Math.floor(params.population / 10));
 
 // VE_SP = 1 - (1 - VE_S)(1 - VE_P): overall protection against symptomatic
 // disease, combining protection from infection with protection from symptoms

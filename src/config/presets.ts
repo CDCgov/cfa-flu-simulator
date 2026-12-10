@@ -10,11 +10,18 @@ type PresetValues = Record<string, PresetValue>;
 export interface Preset {
   id: string;
   label: string;
+  // The preset is selected when all of these match the parameters.
   params: PresetValues;
+  // Set along with `params`, but only while they still hold some preset's
+  // values, so a value edited by hand survives a preset change. They live
+  // outside the group's "Advanced settings" and never affect which preset
+  // is selected.
+  linked: PresetValues;
 }
 
-const POPULATION_FIELDS = [
-  "population",
+const POPULATION_FIELDS = ["population"];
+
+const POPULATION_LINKED_FIELDS = [
   "vaccine_doses_available",
   "vaccine_administration_rate",
 ];
@@ -30,12 +37,10 @@ const VIRAL_FIELDS = [
 
 const COMMUNITY_FIELDS = ["community_effectiveness"];
 
-// Export field arrays for preset matching
-export { POPULATION_FIELDS, VIRAL_FIELDS, COMMUNITY_FIELDS };
-
 function loadPresets(
   group: Record<string, { label: string; params?: PresetValues }>,
   fields: string[],
+  linkedFields: string[] = [],
 ): Preset[] {
   const defaults = DEFAULT_PARAMETERS as unknown as PresetValues;
   const presets: Preset[] = [];
@@ -43,7 +48,7 @@ function loadPresets(
     const overrides = table.params ?? {};
     for (const key of Object.keys(overrides)) {
       // A misspelt key would otherwise be ignored without a trace.
-      if (!fields.includes(key)) {
+      if (!fields.includes(key) && !linkedFields.includes(key)) {
         throw new Error(`Preset "${id}" sets unknown field "${key}"`);
       }
     }
@@ -52,7 +57,11 @@ function loadPresets(
     for (const key of fields) {
       params[key] = overrides[key] ?? defaults[key];
     }
-    presets.push({ id, label: table.label, params });
+    const linked: PresetValues = {};
+    for (const key of linkedFields) {
+      linked[key] = overrides[key] ?? defaults[key];
+    }
+    presets.push({ id, label: table.label, params, linked });
   }
   return presets;
 }
@@ -66,6 +75,7 @@ const allPresets = parse(presetsToml) as Record<
 export const POPULATION_PRESETS = loadPresets(
   allPresets.population,
   POPULATION_FIELDS,
+  POPULATION_LINKED_FIELDS,
 );
 
 export const VIRAL_PRESETS = loadPresets(allPresets.viral, VIRAL_FIELDS);
@@ -88,87 +98,36 @@ function sameValue(a: PresetValue, b: PresetValue): boolean {
   );
 }
 
-/**
- * The preset whose values all equal the current parameters, if any.
- * Only checks fields defined in the given fields array (the preset's group).
- * This ensures that changing fields in one group doesn't flip presets in another group.
- */
+function matchesAll(values: PresetValues, current: PresetValues): boolean {
+  return Object.entries(values).every(([key, value]) =>
+    sameValue(current[key], value),
+  );
+}
+
+/** The preset whose `params` all equal the current parameters, if any. */
 export function findMatchingPreset(
   presets: Preset[],
   params: Parameters,
-  fields: string[],
 ): Preset | undefined {
   const current = params as unknown as PresetValues;
-  const defaults = DEFAULT_PARAMETERS as unknown as PresetValues;
-
-  return presets.find((preset) => {
-    // Check only the fields relevant to this preset group
-    return fields.every((key) => {
-      // Apply the same conditional logic as applyPreset() for vaccines
-      if (
-        (key === "vaccine_doses_available" ||
-          key === "vaccine_administration_rate") &&
-        (params.vaccine_doses_available !== defaults.vaccine_doses_available ||
-          params.vaccine_administration_rate !== defaults.vaccine_administration_rate)
-      ) {
-        // User has customized vaccines, don't require them to match
-        return true;
-      }
-
-      // For other fields, check that current params match the preset
-      return sameValue(current[key], preset.params[key]);
-    });
-  });
+  return presets.find((preset) => matchesAll(preset.params, current));
 }
 
 /**
- * Apply a preset to current parameters, with conditional logic for vaccines.
- * Vaccine fields (vaccine_doses_available, vaccine_administration_rate) are only
- * applied if they haven't been edited since the last preset was applied.
- * This allows population presets to scale vaccination parameters when switching
- * between population presets, while preserving any manual user adjustments.
+ * The values to write when `preset` is picked. Its linked fields are left
+ * out when the user has edited them, which is judged from the parameters
+ * alone (they no longer equal any preset's linked values), so a reload, a
+ * reset or an import cannot leave the answer out of date.
  */
-export function applyPreset(
+export function presetValuesToApply(
   preset: Preset,
-  currentParams: Parameters,
-  lastAppliedPreset?: Preset,
+  presets: Preset[],
+  params: Parameters,
 ): PresetValues {
-  const result = { ...preset.params };
-  const defaults = DEFAULT_PARAMETERS as unknown as PresetValues;
-
-  // For population presets, only apply vaccine values if they haven't been edited
-  // since the last preset was applied. We detect "not edited" by checking if
-  // current values match the last preset's vaccine values (or defaults if no prior preset).
-  if (lastAppliedPreset) {
-    const lastVaccines = lastAppliedPreset.params as unknown as Record<
-      string,
-      number | undefined
-    >;
-    const dosesUnchanged =
-      currentParams.vaccine_doses_available ===
-      (lastVaccines.vaccine_doses_available ??
-        defaults.vaccine_doses_available);
-    const rateUnchanged =
-      currentParams.vaccine_administration_rate ===
-      (lastVaccines.vaccine_administration_rate ??
-        defaults.vaccine_administration_rate);
-
-    if (!dosesUnchanged || !rateUnchanged) {
-      // User has edited vaccines since the last preset, don't override
-      delete result.vaccine_doses_available;
-      delete result.vaccine_administration_rate;
-    }
-  } else {
-    // No prior preset; only apply vaccines if at their defaults
-    if (
-      currentParams.vaccine_doses_available !== defaults.vaccine_doses_available ||
-      currentParams.vaccine_administration_rate !== defaults.vaccine_administration_rate
-    ) {
-      delete result.vaccine_doses_available;
-      delete result.vaccine_administration_rate;
-    }
-  }
-
-  return result;
+  const current = params as unknown as PresetValues;
+  const linkedUntouched = presets.some((candidate) =>
+    matchesAll(candidate.linked, current),
+  );
+  if (!linkedUntouched) return { ...preset.params };
+  return { ...preset.params, ...preset.linked };
 }
-
