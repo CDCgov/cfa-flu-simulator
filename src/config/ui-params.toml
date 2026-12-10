@@ -8,6 +8,11 @@
 # "scenario", "vaccine", "antivirals", "community". Adding a field
 # here automatically adds it to the PDF export; no other edits required.
 # For fields only shown when the vaccine is 2-dose, set `show_when_doses_2 = true`.
+# Visible entries follow the sidebar order where possible. That order is used
+# by the PDF report and the model-description parameter cards.
+# Optional `citations = [{ text = "Author et al. (2020)", url = "https://..." }]`
+# are rendered into the model-description parameter cards by
+# `scripts/params_table.py`; the app ignores them.
 
 # Structural and non-editable parameters still live in their own parameter
 # tables so every runtime default has one unambiguous home.
@@ -51,16 +56,6 @@ step = 1_000_000
 default = 330_000_000
 type = "integer"
 
-[initial_infections_per_million]
-section = "scenario"
-label = "Initial infections per million population"
-tooltip = "Number of people infected per million population at the start of the simulation"
-min = 0
-max = 1_000_000
-step = 0.1
-default = 3
-type = "float"
-
 [fraction_initial_immune]
 section = "scenario"
 label = "Prior immunity"
@@ -71,6 +66,16 @@ step = 0.01
 default = 0.1
 type = "percent"
 slider = true
+
+[initial_infections_per_million]
+section = "scenario"
+label = "Initial infections per million population"
+tooltip = "Number of people infected per million population at the start of the simulation"
+min = 0
+max = 1_000_000
+step = 0.1
+default = 3
+type = "float"
 
 [r0]
 section = "scenario"
@@ -212,6 +217,17 @@ default = 0.9
 type = "percent"
 slider = true
 
+[vaccine_ramp_up]
+section = "vaccine"
+label = "Delay from dose to protection (days)"
+tooltip = "Time from vaccination until protection (for both one-dose or two-dose schedule). Individuals infected before the delay is complete have no protection from vaccination."
+min = 0
+max = 30
+step = 1
+default = 14
+type = "integer"
+slider = true
+
 [vaccine_ve_s]
 section = "vaccine"
 label = "Vaccine effectiveness against infection"
@@ -233,24 +249,17 @@ bands = [
   { label = "High" },
 ]
 
-[vaccine_ve_i]
+[vaccine_ve_2s]
 section = "vaccine"
-label = "Vaccine effectiveness against onward transmission"
-tooltip = "Proportional reduction in infectiousness among people who become infected after vaccine protection develops"
-range_with = "vaccine_ve_2i"
-range_label = "Vaccine effectiveness against onward transmission (1st and 2nd dose)"
-range_tooltip = "Proportional reduction in infectiousness among people who become infected after vaccine protection develops. The left handle is the effect after the first dose, the right handle after the second."
+show_when_doses_2 = true
+label = "Vaccine effectiveness for susceptibility (2nd dose)"
+tooltip = "Proportion of potential infections among the vaccine-protected that are averted, after the second dose"
 min = 0
 max = 1
 step = 0.01
-default = 0.0
+default = 0.60
 type = "percent"
 slider = true
-bands = [
-  { to = 0.33, label = "Low" },
-  { to = 0.66, label = "Typical" },
-  { label = "High" },
-]
 
 [vaccine_ve_p]
 section = "vaccine"
@@ -271,17 +280,36 @@ bands = [
   { label = "High" },
 ]
 
-[vaccine_ve_2s]
+[vaccine_ve_2p]
 section = "vaccine"
 show_when_doses_2 = true
-label = "Vaccine effectiveness for susceptibility (2nd dose)"
-tooltip = "Proportion of potential infections among the vaccine-protected that are averted, after the second dose"
+label = "Effectiveness for symptomatic illness (2nd dose)"
+tooltip = "Proportion of symptomatic illness among the vaccine-protected that is averted, after the second dose"
 min = 0
 max = 1
 step = 0.01
-default = 0.60
+default = 0.75
 type = "percent"
 slider = true
+
+[vaccine_ve_i]
+section = "vaccine"
+label = "Vaccine effectiveness against onward transmission"
+tooltip = "Proportional reduction in infectiousness among people who become infected after vaccine protection develops"
+range_with = "vaccine_ve_2i"
+range_label = "Vaccine effectiveness against onward transmission (1st and 2nd dose)"
+range_tooltip = "Proportional reduction in infectiousness among people who become infected after vaccine protection develops. The left handle is the effect after the first dose, the right handle after the second."
+min = 0
+max = 1
+step = 0.01
+default = 0.0
+type = "percent"
+slider = true
+bands = [
+  { to = 0.33, label = "Low" },
+  { to = 0.66, label = "Typical" },
+  { label = "High" },
+]
 
 [vaccine_ve_2i]
 section = "vaccine"
@@ -295,66 +323,10 @@ default = 0.0
 type = "percent"
 slider = true
 
-[vaccine_ve_2p]
-section = "vaccine"
-show_when_doses_2 = true
-label = "Effectiveness for symptomatic illness (2nd dose)"
-tooltip = "Proportion of symptomatic illness among the vaccine-protected that is averted, after the second dose"
-min = 0
-max = 1
-step = 0.01
-default = 0.75
-type = "percent"
-slider = true
-
-[vaccine_ramp_up]
-section = "vaccine"
-label = "Delay from dose to protection (days)"
-tooltip = "Time from vaccination until protection (for both one-dose or two-dose schedule). Individuals infected before the delay is complete have no protection from vaccination."
-min = 0
-max = 30
-step = 1
-default = 14
-type = "integer"
-slider = true
-
 # ---- ANTIVIRALS ------------------------------------------------------------
-
-[antivirals_ave_i]
-section = "antivirals"
-label = "Antiviral effectiveness against onward transmission"
-tooltip = "Proportional reduction in infectiousness among symptomatic people who receive outpatient antivirals and complete treatment. The model does not explicitly incorporate the timing of antiviral treatment."
-min = 0
-max = 0.5
-step = 0.01
-default = 0.20
-type = "percent"
-slider = true
 
 [antivirals_enabled]
 default = false
-
-[antivirals_ave_p_hosp]
-section = "antivirals"
-label = "Antiviral effectiveness against hospitalization"
-tooltip = "Proportional reduction in hospitalization risk among symptomatic people who receive outpatient antivirals and complete treatment. The model does not explicitly incorporate the timing of antiviral treatment."
-min = 0
-max = 0.5
-step = 0.01
-default = 0.20
-type = "percent"
-slider = true
-
-[antivirals_ave_p_death]
-section = "antivirals"
-label = "Antiviral effectiveness against death"
-tooltip = "Proportional reduction in death risk among hospitalized people who receive inpatient antivirals. The model assumes that all deaths occur among hospitalized patients."
-min = 0
-max = 1
-step = 0.01
-default = 0.20
-type = "percent"
-slider = true
 
 [antivirals_fraction_outpatient]
 section = "antivirals"
@@ -367,6 +339,28 @@ default = 0.10
 type = "percent"
 slider = true
 
+[antivirals_ave_i]
+section = "antivirals"
+label = "Antiviral effectiveness against onward transmission"
+tooltip = "Proportional reduction in infectiousness among symptomatic people who receive outpatient antivirals and complete treatment. The model does not explicitly incorporate the timing of antiviral treatment."
+min = 0
+max = 0.5
+step = 0.01
+default = 0.20
+type = "percent"
+slider = true
+
+[antivirals_ave_p_hosp]
+section = "antivirals"
+label = "Antiviral effectiveness against hospitalization"
+tooltip = "Proportional reduction in hospitalization risk among symptomatic people who receive outpatient antivirals and complete treatment. The model does not explicitly incorporate the timing of antiviral treatment."
+min = 0
+max = 0.5
+step = 0.01
+default = 0.20
+type = "percent"
+slider = true
+
 [antivirals_fraction_inpatient]
 section = "antivirals"
 label = "Fraction of hospitalized patients that receive inpatient antivirals"
@@ -375,6 +369,17 @@ min = 0
 max = 1
 step = 0.01
 default = 1.0
+type = "percent"
+slider = true
+
+[antivirals_ave_p_death]
+section = "antivirals"
+label = "Antiviral effectiveness against death"
+tooltip = "Proportional reduction in death risk among hospitalized people who receive inpatient antivirals. The model assumes that all deaths occur among hospitalized patients."
+min = 0
+max = 1
+step = 0.01
+default = 0.20
 type = "percent"
 slider = true
 
@@ -395,6 +400,7 @@ slider = true
 section = "community"
 label = "Duration (days)"
 tooltip = "Number of days the change in contact rates remains in effect"
+citations = [{ text = "Qualls et al. (2017)", url = "http://dx.doi.org/10.15585/mmwr.rr6601a1" }]
 min = 1
 max = 140 # clamped to days-start at runtime
 step = 1
