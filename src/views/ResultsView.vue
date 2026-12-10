@@ -204,9 +204,9 @@ const groupCharts = computed(() => {
 const ageGroupOutcomeCharts = computed(() => {
   const outcomes: { heading: string; kind: OutputTypeLabel }[] = [
     { heading: "Daily new infections", kind: "InfectionIncidence" },
-    { heading: "Daily deaths", kind: "DeathIncidence" },
-    { heading: "Daily hospitalizations", kind: "HospitalIncidence" },
     { heading: "Daily new symptomatic illnesses", kind: "SymptomaticIncidence" },
+    { heading: "Daily hospitalizations", kind: "HospitalIncidence" },
+    { heading: "Daily deaths", kind: "DeathIncidence" },
   ];
   return outcomes.map((outcome) => ({
     ...outcome,
@@ -245,9 +245,9 @@ function incidenceLabel(data: ChartData): string {
 const reportCharts = computed(() => {
   const charts: { heading: string; data: ChartData | null; height: number }[] = [
     { heading: "Overall Infection Incidence", data: overallChart.value, height: 300 },
-    { heading: "Deaths", data: deathChart.value, height: 220 },
-    { heading: "Hospitalizations", data: hospChart.value, height: 220 },
     { heading: "Symptomatic Illnesses", data: symptomaticChart.value, height: 220 },
+    { heading: "Hospitalizations", data: hospChart.value, height: 220 },
+    { heading: "Deaths", data: deathChart.value, height: 220 },
     ...groupCharts.value.map((g) => ({
       heading: `Infection Incidence: ${g.label}`,
       data: g.data,
@@ -286,20 +286,20 @@ const headerTitle = computed(() =>
           </section>
 
           <section class="results__grid-3">
-            <div v-if="deathChart" class="results__small">
-              <h3>Deaths</h3>
-              <ChartPanel :data="deathChart" :y-label="incidenceLabel(deathChart)" filename="death-incidence"
-                :height="220" />
+            <div v-if="symptomaticChart" class="results__small">
+              <h3>Symptomatic Illnesses</h3>
+              <ChartPanel :data="symptomaticChart" :y-label="incidenceLabel(symptomaticChart)"
+                filename="symptomatic-incidence" :height="220" />
             </div>
             <div v-if="hospChart" class="results__small">
               <h3>Hospitalizations</h3>
               <ChartPanel :data="hospChart" :y-label="incidenceLabel(hospChart)" filename="hospital-incidence"
                 :height="220" />
             </div>
-            <div v-if="symptomaticChart" class="results__small">
-              <h3>Symptomatic Illnesses</h3>
-              <ChartPanel :data="symptomaticChart" :y-label="incidenceLabel(symptomaticChart)"
-                filename="symptomatic-incidence" :height="220" />
+            <div v-if="deathChart" class="results__small">
+              <h3>Deaths</h3>
+              <ChartPanel :data="deathChart" :y-label="incidenceLabel(deathChart)" filename="death-incidence"
+                :height="220" />
             </div>
           </section>
 
