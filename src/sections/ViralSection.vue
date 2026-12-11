@@ -4,6 +4,7 @@ import { VIRAL_PRESETS } from "../config/presets";
 import ParamField from "../components/ParamField.vue";
 import GroupEditor from "../components/GroupEditor.vue";
 import PresetGroup from "../components/PresetGroup.vue";
+import UI_TEXT from "../config/ui-text.json";
 
 const { params } = useParams();
 </script>
@@ -11,7 +12,7 @@ const { params } = useParams();
 <template>
   <PresetGroup
     :presets="VIRAL_PRESETS"
-    hint="Sets the transmission and severity assumptions to values resembling a past influenza pandemic. Each value can be adjusted under Advanced settings, which switches the preset to Custom."
+    :hint="UI_TEXT.sidebar.groups.viral.preset_hint"
   >
     <ParamField path="r0" v-model="params.r0" />
     <ParamField path="latent_period" v-model="params.latent_period" />

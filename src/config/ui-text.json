@@ -1,0 +1,34 @@
+{
+  "title": "CDC Pandemic Influenza Simulator",
+  "intro": "This interactive tool is designed to help public health decision-makers explore the potential impacts of vaccination, antiviral treatment, and changes in social contact during a potential influenza pandemic. Results are illustrative scenario comparisons and are not forecasts for any specific community.",
+  "tabs": {
+    "charts": "Incidence charts",
+    "summary": "Summary tables",
+    "model": "Model description"
+  },
+  "sidebar": {
+    "intro": "This simulator is designed to support preparedness by exploring how vaccination, antiviral treatment, and changes in social contact may affect the magnitude and timing of an influenza pandemic. It is most applicable for simulating large populations, in the tens of thousands or more. Results are illustrative scenario comparisons and are not exact forecasts for any community.",
+    "groups": {
+      "population": {
+        "heading": "Population",
+        "preset_hint": "Sets the population size. The vaccine doses available and administration rate scale with it unless you have changed them. Enter a different size under Advanced settings to use a custom population."
+      },
+      "viral": {
+        "heading": "Transmission and severity",
+        "preset_hint": "Sets the transmission and severity assumptions to values resembling a past influenza pandemic. Each value can be adjusted under Advanced settings, which switches the preset to Custom."
+      },
+      "interventions": {
+        "heading": "Interventions",
+        "contact_preset_hint": "Choose a preset or customize the contact reduction matrix",
+        "ve_symptomatic_label": "Vaccine effectiveness against symptomatic illness",
+        "ve_symptomatic_hint": "Proportional reduction in the probability of developing symptoms (not conditioned on infection). This is a combination of the two components below, and what vaccine effectiveness studies most often measure."
+      }
+    }
+  },
+  "links": {
+    "source_code": "https://github.com/CDCgov/pandemic-flu-simulator",
+    "contact_email": "Contact.CFA@cdc.gov",
+    "privacy_policy": "https://www.cdc.gov/other/privacy.html",
+    "behind_the_model": ""
+  }
+}

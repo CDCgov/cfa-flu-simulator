@@ -105,12 +105,7 @@ function formatPct(n: number): string {
       Prevented counts and percentages are calculated from unrounded estimates and may not match values calculated
       from the displayed, rounded counts.
     </p>
-    <section
-      v-for="t in tables"
-      :key="t.kind"
-      class="summary__section"
-      :data-review-table="t.kind"
-    >
+    <section v-for="t in tables" :key="t.kind" class="summary__section">
       <h3 class="summary__title">{{ t.title }}</h3>
       <div class="summary__scroll">
         <table class="summary__table">

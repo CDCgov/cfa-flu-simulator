@@ -266,12 +266,7 @@ const headerTitle = computed(() =>
 
 <template>
   <div class="results-layout">
-    <div
-      ref="root"
-      class="results"
-      id="results-root"
-      :data-review-ready="results && !running ? 'true' : undefined"
-    >
+    <div ref="root" class="results" id="results-root">
       <header class="results__header">
         <h1>{{ headerTitle }}</h1>
         <p class="results__subtitle">{{ subtitle }}</p>
@@ -287,18 +282,11 @@ const headerTitle = computed(() =>
           <section
             class="results__section results__section--flush"
             id="charts"
-            data-review="charts"
+            data-review-chart="overall-infection-incidence"
           >
             <h2>Overall Infection Incidence</h2>
-            <div
-              data-review-chart="overall-infection-incidence"
-              data-review-title="Overall Infection Incidence"
-            >
-              <ChartPanel
-                :data="overallChart"
-                :y-label="incidenceLabel(overallChart)"
+            <ChartPanel :data="overallChart" :y-label="incidenceLabel(overallChart)"
               filename="overall-infection-incidence" :height="320" />
-            </div>
           </section>
 
           <section class="results__grid-3">
