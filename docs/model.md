@@ -117,7 +117,7 @@ There are other compartments that reflect real epidemiological processes but do 
 - $\mathbf{C}$: relative contact rate matrix, in the absence of any changes in social contact.
   The effective contact rate between age groups $i$ and $j$ is $\beta c_{ij}$ (i.e., each person in group $i$ would cause $\beta c_{ij}$ infections in group $j$ per unit time if all members of $j$ were fully susceptible).
 
-The unnormalized relative rates are fixed at ([Litinova et al. (2025)](https://doi.org/10.1101/2025.11.20.25340662)):
+The unnormalized relative rates are fixed at ([Litvinova et al. (2025)](https://doi.org/10.1101/2025.11.20.25340662)):
 
 - child to child: 5.0
 - child to adult: 4.0
