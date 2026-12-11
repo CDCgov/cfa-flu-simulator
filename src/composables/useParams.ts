@@ -9,7 +9,13 @@ import {
   type Ref,
 } from "vue";
 import { useUrlParams } from "cfasim-ui/shared";
-import { allFields, DEFAULT_PARAMETERS, rangePairs } from "../config/uiConfig";
+import {
+  allFields,
+  DEFAULT_PARAMETERS,
+  fieldMax,
+  getField,
+  rangePairs,
+} from "../config/uiConfig";
 
 // Flat frontend schema. Initial infections per million becomes a count at
 // the WASM boundary; the remaining fields mirror Rust's `Parameters`.
@@ -190,6 +196,16 @@ export function createParamsStore(): ParamsStore {
 
   function normalize() {
     const write = params as Record<string, unknown>;
+    const dosesAvailableMax = fieldMax(
+      getField("vaccine_doses_available"),
+      params,
+    );
+    if (
+      dosesAvailableMax !== undefined &&
+      params.vaccine_doses_available > dosesAvailableMax
+    ) {
+      params.vaccine_doses_available = dosesAvailableMax;
+    }
     if (params.vaccine_doses === 2) {
       if (stashed) {
         Object.assign(write, stashed);
@@ -221,6 +237,8 @@ export function createParamsStore(): ParamsStore {
     () => [
       params.vaccine_doses,
       params.vaccine_ramp_up,
+      params.population,
+      params.vaccine_doses_available,
       ...TWO_DOSE_ONLY.map((k) => params[k]),
       ...DOSE_PAIRS.flat().map((k) => params[k]),
     ],

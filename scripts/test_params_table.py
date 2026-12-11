@@ -68,6 +68,7 @@ class FormatRangeTest(unittest.TestCase):
         cases = {
             "0 to *Days*": {"param": "days"},
             "0 to *Days* − *Start*": {"param": "days", "minus": "start"},
+            "0 to *Days* × *Start*": {"param": "days", "times": "start"},
             "0 to *Days* ÷ 10": {"param": "days", "divided_by": 10},
             "0 to (*Days* − *Start*) ÷ 2": {"param": "days", "minus": "start", "divided_by": 2},
         }

@@ -443,7 +443,7 @@ See the base model description above.
 #### Total doses available
 
 - **Population presets:** 330 million: 250,000,000 (default); 10 million: 7,500,000; 1 million: 750,000
-- **Range:** 0 to *Population size*
+- **Range:** 0 to *Population size* × *Number of doses*
 - **Description:** Total number of vaccine doses available during the simulation
 
 #### Daily administration rate
