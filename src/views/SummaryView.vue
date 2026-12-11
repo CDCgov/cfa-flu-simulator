@@ -101,6 +101,10 @@ function formatPct(n: number): string {
 
 <template>
   <div v-if="tables.length" class="summary">
+    <p v-if="tables.some((t) => t.hasMitigated)" class="summary__rounding-note">
+      Prevented counts and percentages are calculated from unrounded estimates and may not match values calculated
+      from the displayed, rounded counts.
+    </p>
     <section
       v-for="t in tables"
       :key="t.kind"
