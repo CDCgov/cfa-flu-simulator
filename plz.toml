@@ -72,7 +72,7 @@ run = "cargo test"
 [taskgroup.test.update]
 description = "Update test fixtures"
 dir = "model"
-run = "cargo run -p cfa-flu-simulator --bin update_snapshot"
+run = "cargo run -p pandemic-flu-simulator --bin update_snapshot"
 
 [taskgroup.test.diff]
 description = "Compare current output with committed fixtures"

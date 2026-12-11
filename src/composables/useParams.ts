@@ -108,7 +108,7 @@ function loadWasm(): Promise<WasmModule> {
     // Fully-qualified URL so Vite skips its resolver (files under /public/
     // cannot be imported via bare paths from source code).
     const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "") + "/";
-    const url = `${window.location.origin}${base}wasm/cfa-flu-simulator/cfa_flu_simulator.js`;
+    const url = `${window.location.origin}${base}wasm/pandemic-flu-simulator/pandemic_flu_simulator.js`;
     wasmPromise = (async () => {
       const mod = (await import(/* @vite-ignore */ url)) as WasmModule;
       await mod.default();

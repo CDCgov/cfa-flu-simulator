@@ -1,8 +1,8 @@
 import { defineConfig } from "vitepress";
 
 export default defineConfig({
-  title: "CFA Flu Simulator",
-  description: "Documentation for cfa-flu-simulator",
+  title: "CDC Pandemic Influenza Simulator",
+  description: "Documentation for pandemic-flu-simulator",
   base: process.env.DOCS_BASE_PATH ?? "/",
   markdown: {
     math: true,
@@ -17,7 +17,7 @@ export default defineConfig({
     socialLinks: [
       {
         icon: "github",
-        link: "https://github.com/CDCgov/cfa-flu-simulator",
+        link: "https://github.com/CDCgov/pandemic-flu-simulator",
       },
     ],
   },
