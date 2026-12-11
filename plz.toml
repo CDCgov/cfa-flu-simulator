@@ -11,6 +11,12 @@ env = "pnpm"
 run = "vite build"
 env = "pnpm"
 
+# Generate the review DOCX from the live simulator UI.
+[tasks.review-doc]
+description = "Generate the review DOCX from the default vaccination scenario"
+run = "node scripts/review-doc.mjs"
+env = "pnpm"
+
 [taskgroup.docs]
 extends = { env = "pnpm" }
 

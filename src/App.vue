@@ -59,7 +59,7 @@ function handleTabChange(value: string | undefined) {
       <FileMenu v-if="ready" @error="importError = $event" />
     </template>
     <template #sidebar>
-      <p class="sidebar-intro">
+      <p class="sidebar-intro" data-review="sidebar-intro">
         This simulator is designed to support preparedness by exploring how vaccination,
         antiviral treatment, and changes in social contact may affect the magnitude and timing of an influenza pandemic.
         It is most applicable for simulating large populations, in the tens of thousands or more. Results are
@@ -115,7 +115,7 @@ function handleTabChange(value: string | undefined) {
     <template #topbar-end>
       <DownloadReportButton v-if="ready" />
     </template>
-    <header v-if="tab === 'charts'" class="main-intro">
+    <header v-if="tab === 'charts'" class="main-intro" data-review="main-intro">
       <h1>CDC Pandemic Influenza Simulator</h1>
       <p>
         This interactive tool is designed to help public health decision-makers explore the potential impacts of

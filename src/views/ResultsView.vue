@@ -266,7 +266,12 @@ const headerTitle = computed(() =>
 
 <template>
   <div class="results-layout">
-    <div ref="root" class="results" id="results-root">
+    <div
+      ref="root"
+      class="results"
+      id="results-root"
+      :data-review-ready="results && !running ? 'true' : undefined"
+    >
       <header class="results__header">
         <h1>{{ headerTitle }}</h1>
         <p class="results__subtitle">{{ subtitle }}</p>
@@ -279,24 +284,47 @@ const headerTitle = computed(() =>
            summary tables from the DOM. -->
       <div v-if="overallChart" class="results__panels">
         <div class="results__panel" :inert="tab !== 'charts'">
-          <section class="results__section results__section--flush" id="charts">
+          <section
+            class="results__section results__section--flush"
+            id="charts"
+            data-review="charts"
+          >
             <h2>Overall Infection Incidence</h2>
-            <ChartPanel :data="overallChart" :y-label="incidenceLabel(overallChart)"
+            <div
+              data-review-chart="overall-infection-incidence"
+              data-review-title="Overall Infection Incidence"
+            >
+              <ChartPanel
+                :data="overallChart"
+                :y-label="incidenceLabel(overallChart)"
               filename="overall-infection-incidence" :height="320" />
+            </div>
           </section>
 
           <section class="results__grid-3">
-            <div v-if="symptomaticChart" class="results__small">
+            <div
+              v-if="symptomaticChart"
+              class="results__small"
+              data-review-chart="symptomatic-illnesses"
+            >
               <h3>Symptomatic Illnesses</h3>
               <ChartPanel :data="symptomaticChart" :y-label="incidenceLabel(symptomaticChart)"
                 filename="symptomatic-incidence" :height="220" />
             </div>
-            <div v-if="hospChart" class="results__small">
+            <div
+              v-if="hospChart"
+              class="results__small"
+              data-review-chart="hospitalizations"
+            >
               <h3>Hospitalizations</h3>
               <ChartPanel :data="hospChart" :y-label="incidenceLabel(hospChart)" filename="hospital-incidence"
                 :height="220" />
             </div>
-            <div v-if="deathChart" class="results__small">
+            <div
+              v-if="deathChart"
+              class="results__small"
+              data-review-chart="deaths"
+            >
               <h3>Deaths</h3>
               <ChartPanel :data="deathChart" :y-label="incidenceLabel(deathChart)" filename="death-incidence"
                 :height="220" />
@@ -307,7 +335,12 @@ const headerTitle = computed(() =>
             <h1>Outcomes by Age Group</h1>
             <section v-for="outcome in ageGroupOutcomeCharts" :key="outcome.kind">
               <div class="results__grid-n">
-                <div v-for="(g, gi) in outcome.charts" :key="g.label" class="results__small">
+                <div
+                  v-for="(g, gi) in outcome.charts"
+                  :key="g.label"
+                  class="results__small"
+                  :data-review-chart="`${slugify(outcome.heading)}-${slugify(g.label)}`"
+                >
                   <h2>{{ groupOutcomeTitle(outcome.heading, g.label, gi) }}</h2>
                   <ChartPanel v-if="g.data" :data="g.data" :y-label="incidenceLabel(g.data)"
                     :filename="`${slugify(outcome.heading)}-${slugify(g.label)}`" :height="220" />
