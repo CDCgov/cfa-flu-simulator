@@ -10,8 +10,9 @@
 # For fields only shown when the vaccine is 2-dose, set `show_when_doses_2 = true`.
 # A field whose upper bound follows other parameters declares `max_from` in
 # place of `max`: `{ param = "days" }`, optionally with `minus = "<param>"`
-# and `divided_by = <number>`, read as (param - minus) / divided_by. Both the
-# form and the model-description parameter cards take the bound from it.
+# and `divided_by = <number>`, read as (param - minus) * times / divided_by.
+# Both the form and the model-description parameter cards take the bound from
+# it.
 # Visible entries follow the sidebar order where possible. That order is used
 # by the PDF report and the model-description parameter cards.
 # Optional `citations = [{ text = "Author et al. (2020)", url = "https://..." }]`
@@ -222,7 +223,7 @@ section = "vaccine"
 label = "Total doses available"
 tooltip = "Total number of vaccine doses available during the simulation"
 min = 0
-max_from = { param = "population" }
+max_from = { param = "population", times = "vaccine_doses" }
 step = 10_000
 default = 250_000_000
 type = "integer"

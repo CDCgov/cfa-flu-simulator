@@ -61,12 +61,16 @@ def format_value(field: dict, value, labels: dict) -> str:
 
 
 def derived_max(derived: dict, fields: dict) -> str:
-    """A `max_from` bound in words: (param - minus) / divided_by."""
+    """A `max_from` bound in words: (param - minus) * times / divided_by."""
     text = f"*{fields[derived['param']]['label']}*"
     if "minus" in derived:
         text += f" − *{fields[derived['minus']]['label']}*"
-    if "divided_by" in derived:
+    if "times" in derived:
         if "minus" in derived:
+            text = f"({text})"
+        text += f" × *{fields[derived['times']]['label']}*"
+    if "divided_by" in derived:
+        if "minus" in derived or "times" in derived:
             text = f"({text})"
         text += f" ÷ {derived['divided_by']:,}"
     return text

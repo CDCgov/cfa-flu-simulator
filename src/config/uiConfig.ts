@@ -10,10 +10,12 @@ export interface SelectOption {
   label: string;
 }
 
-// An upper bound that follows other parameters: (param - minus) / divided_by.
+// An upper bound that follows other parameters: (param - minus) * times /
+// divided_by.
 export interface DerivedMax {
   param: string;
   minus?: string;
+  times?: string;
   divided_by?: number;
 }
 
@@ -116,7 +118,7 @@ for (const [path, cfg] of Object.entries(config)) {
   if (cfg.max !== undefined) {
     throw new Error(`ui-params.toml: "${path}" sets both max and max_from`);
   }
-  for (const name of [derived.param, derived.minus]) {
+  for (const name of [derived.param, derived.minus, derived.times]) {
     if (name !== undefined && !(name in DEFAULT_PARAMETERS)) {
       throw new Error(
         `ui-params.toml: "${path}" max_from names unknown "${name}"`,
@@ -135,6 +137,7 @@ export function fieldMax(
   const values = params as unknown as Record<string, number>;
   let max = values[derived.param];
   if (derived.minus) max -= values[derived.minus];
+  if (derived.times) max *= values[derived.times];
   if (derived.divided_by) max /= derived.divided_by;
   if (cfg.type === "integer") max = Math.floor(max);
   // Never below the field's minimum, which would leave no valid value.
