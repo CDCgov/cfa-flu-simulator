@@ -30,13 +30,22 @@ default = ["Children", "Adults"]
 default = [0.25, 0.75]
 
 [contact_matrix]
-default = [18.0, 9.0, 3.0, 12.0]
+# child->child, child->adult, adult->child, adult->adult
+# manually written in model.md
+default = [5.0, 4.0, 1.0, 5.0]
 
 [inf_hosp_delay]
 default = 7.0
 
 [inf_death_delay]
 default = 10.0
+
+[vaccine_ve_i]
+default = 0.0
+
+[vaccine_ve_2i]
+default = 0.0
+
 
 # ---- SCENARIO ---------------------------------------------------------------
 
@@ -45,7 +54,7 @@ section = "scenario"
 label = "Simulation duration (days)"
 tooltip = "Number of days simulated"
 min = 1
-max = 500
+max = 400
 step = 1
 default = 365
 type = "integer"
@@ -67,7 +76,7 @@ tooltip = "Proportion of the population that is immune at the start of the simul
 min = 0
 max = 1
 step = 0.01
-default = 0.1
+default = 0.0
 type = "percent"
 slider = true
 
@@ -85,10 +94,15 @@ type = "float"
 section = "scenario"
 label = "Basic reproduction number"
 tooltip = "Average number of people infected by one infectious person in a population with no prior immunity and no public health interventions"
+citations = [
+  { text = "Reed et al. (2013)", url = "https://doi.org/10.3201/eid1901.120124" },
+  { text = "Biggerstaff et al. (2014)", url = "https://doi.org/10.1186/1471-2334-14-480" },
+  { text = "Qualls et al. (2017)", url = "http://dx.doi.org/10.15585/mmwr.rr6601a1" },
+]
 min = 1.0
 max = 2.0
 step = 0.1
-default = 1.4
+default = 1.3
 type = "float"
 slider = true
 
@@ -96,6 +110,11 @@ slider = true
 section = "scenario"
 label = "Latent period (days)"
 tooltip = "Average time from infection to becoming infectious"
+citations = [
+  { text = "Tuite et al. (2010)", url = "https://doi.org/10.1503/cmaj.091807" },
+  { text = "Cori et al. (2012)", url = "https://doi.org/10.1016/j.epidem.2012.06.001" },
+  { text = "Chan et al. (2025)", url = "https://doi.org/10.1016/j.epidem.2025.100815" },
+]
 min = 0.5
 max = 2.5
 step = 0.1
@@ -107,6 +126,12 @@ slider = true
 section = "scenario"
 label = "Infectious period (days)"
 tooltip = "Average time an infected person can transmit influenza"
+citations = [
+  { text = "Tuite et al. (2010)", url = "https://doi.org/10.1503/cmaj.091807" },
+  { text = "Cori et al. (2012)", url = "https://doi.org/10.1016/j.epidem.2012.06.001" },
+  { text = "Suess et al. (2012)", url = "https://doi.org/10.1371/journal.pone.0051653" },
+  { text = "Chan et al. (2025)", url = "https://doi.org/10.1016/j.epidem.2025.100815" },
+]
 min = 1
 max = 4.5
 step = 0.1
@@ -117,11 +142,14 @@ slider = true
 [p_symp_given_inf]
 section = "scenario"
 label = "Symptomatic fraction"
-tooltip = "Proportion of infections that develop symptoms in the absence of interventions. Symptomatic and asymptomatic infections are assumed to be equally infectious in the absence of interventions."
+tooltip = "Proportion of infections that develop symptoms in the absence of interventions. Symptomatic and asymptomatic infections are assumed to be equally infectious in the absence of interventions. When \"All Ages\" is enabled, the same parameter values apply to all age groups."
+citations = [
+  { text = "Biddle et al. (2025)", url = "https://doi.org/10.1093/infdis/jiae591" },
+]
 min = 0.3
 max = 0.8
 step = 0.01
-default = [0.55, 0.55]
+default = [0.60, 0.60]
 type = "percent"
 slider = true
 per_group = true
@@ -130,10 +158,13 @@ per_group = true
 section = "scenario"
 label = "Symptomatic-hospitalization ratio"
 tooltip = "Proportion of symptomatic illnesses that result in hospitalization in the absence of interventions"
+citations = [
+  { text = "Qualls et al. (2017)", url = "http://dx.doi.org/10.15585/mmwr.rr6601a1" },
+]
 min = 0.0
 max = 0.3
 step = 0.001
-default = [0.02, 0.2]
+default = [0.0015, 0.005]
 type = "percent"
 slider = true
 per_group = true
@@ -142,10 +173,13 @@ per_group = true
 section = "scenario"
 label = "Hospitalization-fatality ratio"
 tooltip = "Proportion of hospitalizations that result in death in the absence of interventions"
+citations = [
+  { text = "Qualls et al. (2017)", url = "http://dx.doi.org/10.15585/mmwr.rr6601a1" },
+]
 min = 0.0
-max = 0.15
+max = 0.3
 step = 0.001
-default = [0.075, 0.075]
+default = [0.020, 0.060]
 type = "percent"
 slider = true
 per_group = true
@@ -153,23 +187,29 @@ per_group = true
 # ---- VACCINE ---------------------------------------------------------------
 
 [vaccine_enabled]
-default = true
+default = false
 
 [vaccine_doses]
 section = "vaccine"
 label = "Number of doses"
 tooltip = "Choose a one-dose or two-dose vaccination schedule"
+citations = [
+  { text = "CDC (2018)", url = "https://www.cdc.gov/pandemic-flu/media/2018-Influenza-Guidance.pdf" },
+]
 default = 1
 type = "select"
 options = [
-    { value = 1, label = "One dose" },
-    { value = 2, label = "Two doses" },
+  { value = 1, label = "One dose" },
+  { value = 2, label = "Two doses" },
 ]
 
 [vaccine_start]
 section = "vaccine"
 label = "Start of vaccination campaign"
 tooltip = "Simulation day on which vaccine administration begins"
+citations = [
+  { text = "CDC (2017)", url = "https://www.cdc.gov/pandemic-flu/media/pan-flu-report-2017v2.pdf" },
+]
 min = 0
 max_from = { param = "days" }
 step = 1
@@ -184,18 +224,21 @@ tooltip = "Total number of vaccine doses available during the simulation"
 min = 0
 max_from = { param = "population" }
 step = 10_000
-default = 165_000_000
+default = 250_000_000
 type = "integer"
 slider = true
 
 [vaccine_administration_rate]
 section = "vaccine"
-label = "Administration rate"
+label = "Daily administration rate"
 tooltip = "Maximum number of vaccine doses that can be administered per day"
+citations = [
+  { text = "Diesel et al. (2021)", url = "http://dx.doi.org/10.15585/mmwr.mm7025e1" },
+]
 min = 0
 max_from = { param = "population", divided_by = 10 }
 step = 1_000
-default = 3_300_000
+default = 2_000_000
 type = "integer"
 slider = true
 
@@ -227,6 +270,9 @@ slider = true
 section = "vaccine"
 label = "Delay from dose to protection (days)"
 tooltip = "Time from vaccination until protection (for both one-dose or two-dose schedule). Individuals infected before the delay is complete have no protection from vaccination."
+citations = [
+  { text = "CDC (2025)", url = "https://www.cdc.gov/flu/vaccines/vaccinations.html" },
+]
 min = 0
 max = 30
 step = 1
@@ -238,20 +284,24 @@ slider = true
 section = "vaccine"
 label = "Vaccine effectiveness against infection"
 tooltip = "Proportional reduction in the probability of becoming infected after vaccine protection develops"
+citations = [
+  { text = "Grijalva et al. (2024)", url = "https://doi.org/10.1001/jamanetworkopen.2024.46814" },
+  { text = "Belongia et al. (2016)", url = "https://doi.org/10.1016/S1473-3099(16)00129-8" },
+]
 range_with = "vaccine_ve_2s"
 range_label = "Vaccine effectiveness against infection (1st and 2nd dose)"
 range_tooltip = "Proportional reduction in the probability of becoming infected after vaccine protection develops. The left handle is the effect after the first dose, the right handle after the second."
-min = 0
-max = 1
+min = 0.0
+max = 0.75
 step = 0.01
-default = 0.20
+default = 0.05
 type = "percent"
 slider = true
 # Named stretches of the slider track. `to` is a band's upper edge, inclusive,
 # in the field's own units; the last band runs to `max`.
 bands = [
-  { to = 0.33, label = "Low" },
-  { to = 0.66, label = "Typical" },
+  { to = 0.05, label = "Low" },
+  { to = 0.25, label = "Medium" },
   { label = "High" },
 ]
 
@@ -261,16 +311,20 @@ show_when_doses_2 = true
 label = "Vaccine effectiveness for susceptibility (2nd dose)"
 tooltip = "Proportion of potential infections among the vaccine-protected that are averted, after the second dose"
 min = 0
-max = 1
+max = 0.75
 step = 0.01
-default = 0.60
+default = 0.10
 type = "percent"
 slider = true
 
 [vaccine_ve_p]
 section = "vaccine"
-label = "Vaccine effectiveness against progression to symptomatic illness"
-tooltip = "Proportional reduction in the probability of developing symptoms among people who become infected after vaccine protection develops"
+label = "Vaccine effectiveness against symptomatic illness given infection"
+tooltip = "Proportional reduction in the probability of developing symptoms, among people who become infected after vaccine protection develops"
+citations = [
+  { text = "CDC (2026)", url = "https://www.cdc.gov/flu-vaccines-work/php/effectiveness-studies/index.html" },
+  { text = "Belongia et al. (2016)", url = "https://doi.org/10.1016/S1473-3099(16)00129-8" },
+]
 range_with = "vaccine_ve_2p"
 range_label = "Vaccine effectiveness against progression to symptomatic illness (1st and 2nd dose)"
 range_tooltip = "Proportional reduction in the probability of developing symptoms among people who become infected after vaccine protection develops. The left handle is the effect after the first dose, the right handle after the second."
@@ -281,51 +335,20 @@ default = 0.65
 type = "percent"
 slider = true
 bands = [
-  { to = 0.33, label = "Low" },
-  { to = 0.66, label = "Typical" },
+  { to = 0.30, label = "Low" },
+  { to = 0.60, label = "Medium" },
   { label = "High" },
 ]
 
 [vaccine_ve_2p]
 section = "vaccine"
 show_when_doses_2 = true
-label = "Effectiveness for symptomatic illness (2nd dose)"
-tooltip = "Proportion of symptomatic illness among the vaccine-protected that is averted, after the second dose"
+label = "Vaccine effectiveness against symptomatic illness given infection (2nd dose)"
+tooltip = "Proportional reduction in the probability of developing symptoms, among people who become infected, after the second dose"
 min = 0
 max = 1
 step = 0.01
 default = 0.75
-type = "percent"
-slider = true
-
-[vaccine_ve_i]
-section = "vaccine"
-label = "Vaccine effectiveness against onward transmission"
-tooltip = "Proportional reduction in infectiousness among people who become infected after vaccine protection develops"
-range_with = "vaccine_ve_2i"
-range_label = "Vaccine effectiveness against onward transmission (1st and 2nd dose)"
-range_tooltip = "Proportional reduction in infectiousness among people who become infected after vaccine protection develops. The left handle is the effect after the first dose, the right handle after the second."
-min = 0
-max = 1
-step = 0.01
-default = 0.0
-type = "percent"
-slider = true
-bands = [
-  { to = 0.33, label = "Low" },
-  { to = 0.66, label = "Typical" },
-  { label = "High" },
-]
-
-[vaccine_ve_2i]
-section = "vaccine"
-show_when_doses_2 = true
-label = "Vaccine effectiveness for onward transmission (2nd dose)"
-tooltip = "Proportion of onward transmissions among the vaccine-protected that are averted, after the second dose"
-min = 0
-max = 1
-step = 0.01
-default = 0.0
 type = "percent"
 slider = true
 
@@ -337,9 +360,13 @@ default = false
 [antivirals_fraction_outpatient]
 section = "antivirals"
 label = "Fraction of symptomatic illnesses that receive outpatient antivirals"
-tooltip = "Proportion of symptomatic illnesses that seek care, are prescribed outpatient antivirals, and complete the full treatment course"
-min = 0
-max = 1
+tooltip = "Proportion of symptomatic illnesses that seek care, are prescribed outpatient antivirals, and adhere to treatment while infectious "
+citations = [
+  { text = "Morris et al. (2026)", url = "https://doi.org/10.64898/2026.09.10.26362674" },
+  { text = "McNair et al. (2026)", url = "https://doi.org/10.1093/ofid/ofag587" },
+]
+min = 0.0
+max = 1.0
 step = 0.01
 default = 0.10
 type = "percent"
@@ -349,32 +376,52 @@ slider = true
 section = "antivirals"
 label = "Antiviral effectiveness against onward transmission"
 tooltip = "Proportional reduction in infectiousness among symptomatic people who receive outpatient antivirals and complete treatment. The model does not explicitly incorporate the timing of antiviral treatment."
-min = 0
+citations = [
+  { text = "Morris et al. (2026)", url = "https://doi.org/10.64898/2026.09.10.26362674" },
+]
+min = 0.0
 max = 0.5
 step = 0.01
-default = 0.20
+default = 0.10
 type = "percent"
 slider = true
+bands = [
+  { to = 0.05, label = "Low" },
+  { to = 0.20, label = "Medium" },
+  { label = "High" },
+]
 
 [antivirals_ave_p_hosp]
 section = "antivirals"
 label = "Antiviral effectiveness against hospitalization"
 tooltip = "Proportional reduction in hospitalization risk among symptomatic people who receive outpatient antivirals and complete treatment. The model does not explicitly incorporate the timing of antiviral treatment."
-min = 0
+citations = [
+  { text = "Morris et al. (2026)", url = "https://doi.org/10.64898/2026.09.10.26362674" },
+  { text = "Morris et al. (2025)", url = "https://doi.org/10.1093/infdis/jiaf061" },
+]
+min = 0.0
 max = 0.5
 step = 0.01
 default = 0.20
 type = "percent"
 slider = true
+bands = [
+  { to = 0.20, label = "Low" },
+  { to = 0.40, label = "Medium" },
+  { label = "High" },
+]
 
 [antivirals_fraction_inpatient]
 section = "antivirals"
 label = "Fraction of hospitalized patients that receive inpatient antivirals"
-tooltip = "Proportion of hospitalized patients that are prescribed inpatient antivirals and complete the full treatment course"
-min = 0
-max = 1
+tooltip = "Proportion of hospitalized patients that are prescribed inpatient antivirals, and complete the full treatment course"
+citations = [
+  { text = "O'Halloran et al. (2025)", url = "http://dx.doi.org/10.15585/mmwr.mm7434a1" },
+]
+min = 0.0
+max = 1.0
 step = 0.01
-default = 1.0
+default = 0.85
 type = "percent"
 slider = true
 
@@ -382,12 +429,22 @@ slider = true
 section = "antivirals"
 label = "Antiviral effectiveness against death"
 tooltip = "Proportional reduction in death risk among hospitalized people who receive inpatient antivirals. The model assumes that all deaths occur among hospitalized patients."
-min = 0
-max = 1
+citations = [
+  { text = "Muthuri et al. (2014)", url = "https://doi.org/10.1016/s2213-2600(14)70041-4" },
+  { text = "Pott et al. (2025)", url = "https://doi.org/10.1093/ofid/ofaf058" },
+  { text = "Lewis et al. (2025)", url = "https://doi.org/10.1093/cid/ciae584" },
+]
+min = 0.0
+max = 0.7
 step = 0.01
 default = 0.20
 type = "percent"
 slider = true
+bands = [
+  { to = 0.20, label = "Low" },
+  { to = 0.40, label = "Medium" },
+  { label = "High" },
+]
 
 # ---- COMMUNITY -------------------------------------------------------------
 
@@ -398,7 +455,7 @@ tooltip = "First simulation day on which the change in contact rates takes effec
 min = 0
 max_from = { param = "days" }
 step = 1
-default = 60
+default = 80
 type = "integer"
 slider = true
 
@@ -406,22 +463,28 @@ slider = true
 section = "community"
 label = "Duration (days)"
 tooltip = "Number of days the change in contact rates remains in effect"
-citations = [{ text = "Qualls et al. (2017)", url = "http://dx.doi.org/10.15585/mmwr.rr6601a1" }]
+citations = [
+  { text = "Qualls et al. (2017)", url = "http://dx.doi.org/10.15585/mmwr.rr6601a1" },
+]
 min = 1
 max_from = { param = "days", minus = "community_start" }
 step = 1
-default = 20
+default = 42
 type = "integer"
 slider = true
 
 [community_effectiveness]
 section = "community"
 label = "Reduction in absolute contact rate"
-tooltip = "Proportional reduction in the absolute contact rate within or between the indicated age groups, relative to that pair's rate without the intervention. A value of 50% halves that rate; -10% increases it by 10%; 0% leaves it unchanged. Rates are not renormalized to preserve the total. The same proportional change applies in both directions (e.g., child-to-adult and adult-to-child)."
-min = -1
-max = 1
+tooltip = "Proportional reduction in the absolute contact rate within or between the indicated age groups, relative to that pair's rate without the intervention. A value of 50% halves that rate; 0% leaves it unchanged; negative reductions increase the rate. Rates are not renormalized to preserve the total. The same proportional change applies in both directions (e.g., child-to-adult and adult-to-child)."
+citations = [
+  { text = "Phuong et al. (2025)", url = "https://doi.org/10.1186/s12879-025-10917-3" },
+  { text = "Zhang et al. (2020)", url = "https://doi.org/10.1126/science.abb8001" },
+]
+min = -1.0
+max = 1.0
 step = 0.1
-default = [0.5, 0.0, 0.0, 0.0]
+default = [0.4, 0.0, 0.0, 0.0]
 type = "percent"
 matrix = true
 
