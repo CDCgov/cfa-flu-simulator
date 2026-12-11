@@ -23,7 +23,7 @@ label = "10 million"
 
 [population.pop_10m.params]
 population = 10_000_000
-vaccine_doses_available = 5_000_000
+vaccine_doses_available = 7_500_000
 vaccine_administration_rate = 100_000
 
 [population.pop_1m]
@@ -31,7 +31,7 @@ label = "1 million"
 
 [population.pop_1m.params]
 population = 1_000_000
-vaccine_doses_available = 500_000
+vaccine_doses_available = 750_000
 vaccine_administration_rate = 10_000
 
 # ---- VIRAL ----
@@ -47,7 +47,7 @@ label = "Moderate severity"
 
 [viral.moderate.params]
 r0 = 1.5
-p_hosp_given_symp = [0.0015, 0.005]
+p_hosp_given_symp = [0.002, 0.005]
 p_death_given_hosp = [0.020, 0.060]
 
 [viral.high]

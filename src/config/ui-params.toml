@@ -387,7 +387,7 @@ type = "percent"
 slider = true
 bands = [
   { to = 0.05, label = "Low" },
-  { to = 0.20, label = "Typical" },
+  { to = 0.20, label = "Medium" },
   { label = "High" },
 ]
 
@@ -442,7 +442,7 @@ type = "percent"
 slider = true
 bands = [
   { to = 0.20, label = "Low" },
-  { to = 0.40, label = "Typical" },
+  { to = 0.40, label = "Medium" },
   { label = "High" },
 ]
 
