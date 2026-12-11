@@ -16,6 +16,7 @@
 
 [population.pop_330m]
 label = "330 million"
+# this is default
 
 [population.pop_10m]
 label = "10 million"
@@ -39,6 +40,7 @@ vaccine_administration_rate = 10_000
 
 [viral.low]
 label = "Low severity"
+# this is default
 
 [viral.moderate]
 label = "Moderate severity"
@@ -75,6 +77,7 @@ p_death_given_hosp = [0.100, 0.200]
 
 [community.child_contact]
 label = "Reduced child-child contact"
+# this is default
 
 [community.adult_contact]
 label = "Reduced adult-adult contact"
