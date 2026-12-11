@@ -106,7 +106,8 @@ There are other compartments that reflect real epidemiological processes but do 
 #### Initialization
 
 - $N$: total population size
-- $N_i$: size of each population (so that $N_i/N$ is the proportion of the population in age group $i$)
+- $N_i$: size of each population (so that $N_i/N$ is the proportion of the population in age group $i$).
+  The population proportions are fixed at 25% children and 75% adults.
 - $J$: number of people initially infected, distributed across exposed and infectious, and assumed distributed proportionally across age groups
 - $\mathrm{RU}_\bullet(0)$: number of people initially immune, assumed distributed proportionally across age groups
 
@@ -362,25 +363,25 @@ See the base model description above.
 ##### Low severity (default)
 
 - **Basic reproduction number:** 1.3
-- **Symptomatic-hospitalization ratio:** Children: 0.15%; Adults: 0.5%
+- **Symptomatic-hospitalization ratio:** Children: 0.2%; Adults: 0.4%
 - **Hospitalization-fatality ratio:** Children: 2%; Adults: 6%
 
-##### Moderate severity
+##### Moderate severity (e.g., 2009)
 
 - **Basic reproduction number:** 1.5
-- **Symptomatic-hospitalization ratio:** Children: 0.2%; Adults: 0.5%
+- **Symptomatic-hospitalization ratio:** Children: 0.2%; Adults: 0.4%
 - **Hospitalization-fatality ratio:** Children: 2%; Adults: 6%
 
-##### High severity
+##### High severity (e.g., 1957)
 
 - **Basic reproduction number:** 1.6
-- **Symptomatic-hospitalization ratio:** Children: 0.5%; Adults: 1.5%
+- **Symptomatic-hospitalization ratio:** Children: 0.5%; Adults: 1.1%
 - **Hospitalization-fatality ratio:** Children: 4%; Adults: 8%
 
-##### Very high severity
+##### Very high severity (e.g., 1918)
 
 - **Basic reproduction number:** 1.8
-- **Symptomatic-hospitalization ratio:** Children: 3%; Adults: 9%
+- **Symptomatic-hospitalization ratio:** Children: 3%; Adults: 7%
 - **Hospitalization-fatality ratio:** Children: 10%; Adults: 20%
 
 #### Basic reproduction number
@@ -476,27 +477,27 @@ See the base model description above.
 #### Vaccine effectiveness against infection
 
 - **Default:** 5%
-- **Range:** Low: 0% to 5%; Medium: 5% to 25%; High: 25% to 75%
+- **Range:** Low: 0% to 5%; Medium: >5% to 25%; High: >25% to 75%
 - **Description:** Proportional reduction in the probability of becoming infected after vaccine protection develops
 - **References:** [Grijalva et al. (2024)](https://doi.org/10.1001/jamanetworkopen.2024.46814), [Belongia et al. (2016)](https://doi.org/10.1016/S1473-3099(16)00129-8)
 
 #### Vaccine effectiveness for susceptibility (2nd dose) (two-dose schedule only)
 
 - **Default:** 10%
-- **Range:** Low: 0% to 5%; Medium: 5% to 25%; High: 25% to 75%
+- **Range:** Low: 0% to 5%; Medium: >5% to 25%; High: >25% to 75%
 - **Description:** Proportion of potential infections among the vaccine-protected that are averted, after the second dose
 
 #### Vaccine effectiveness against symptomatic illness given infection
 
 - **Default:** 65%
-- **Range:** Low: 0% to 30%; Medium: 30% to 60%; High: 60% to 100%
+- **Range:** Low: 0% to 30%; Medium: >30% to 60%; High: >60% to 100%
 - **Description:** Proportional reduction in the probability of developing symptoms, among people who become infected after vaccine protection develops
 - **References:** [CDC (2026)](https://www.cdc.gov/flu-vaccines-work/php/effectiveness-studies/index.html), [Belongia et al. (2016)](https://doi.org/10.1016/S1473-3099(16)00129-8)
 
 #### Vaccine effectiveness against symptomatic illness given infection (2nd dose) (two-dose schedule only)
 
 - **Default:** 75%
-- **Range:** Low: 0% to 30%; Medium: 30% to 60%; High: 60% to 100%
+- **Range:** Low: 0% to 30%; Medium: >30% to 60%; High: >60% to 100%
 - **Description:** Proportional reduction in the probability of developing symptoms, among people who become infected, after the second dose
 
 ### Antiviral treatment
@@ -511,7 +512,7 @@ See the base model description above.
 #### Antiviral effectiveness against onward transmission
 
 - **Default:** 10%
-- **Range:** Low: 0% to 5%; Medium: 5% to 20%; High: 20% to 50%
+- **Range:** Low: 0% to 5%; Medium: >5% to 20%; High: >20% to 50%
 - **Description:** Proportional reduction in infectiousness among symptomatic people who receive outpatient antivirals and complete treatment.
   The model does not explicitly incorporate the timing of antiviral treatment.
 - **References:** [Morris et al. (2026)](https://doi.org/10.64898/2026.09.10.26362674)
@@ -519,7 +520,7 @@ See the base model description above.
 #### Antiviral effectiveness against hospitalization
 
 - **Default:** 20%
-- **Range:** Low: 0% to 20%; Medium: 20% to 40%; High: 40% to 50%
+- **Range:** Low: 0% to 20%; Medium: >20% to 40%; High: >40% to 70%
 - **Description:** Proportional reduction in hospitalization risk among symptomatic people who receive outpatient antivirals and complete treatment.
   The model does not explicitly incorporate the timing of antiviral treatment.
 - **References:** [Morris et al. (2026)](https://doi.org/10.64898/2026.09.10.26362674), [Morris et al. (2025)](https://doi.org/10.1093/infdis/jiaf061)
@@ -534,7 +535,7 @@ See the base model description above.
 #### Antiviral effectiveness against death
 
 - **Default:** 20%
-- **Range:** Low: 0% to 20%; Medium: 20% to 40%; High: 40% to 70%
+- **Range:** Low: 0% to 20%; Medium: >20% to 40%; High: >40% to 70%
 - **Description:** Proportional reduction in death risk among hospitalized people who receive inpatient antivirals.
   The model assumes that all deaths occur among hospitalized patients.
 - **References:** [Muthuri et al. (2014)](https://doi.org/10.1016/s2213-2600(14)70041-4), [Pott et al. (2025)](https://doi.org/10.1093/ofid/ofaf058), [Lewis et al. (2025)](https://doi.org/10.1093/cid/ciae584)

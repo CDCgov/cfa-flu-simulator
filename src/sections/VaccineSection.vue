@@ -75,7 +75,7 @@ const overall = computed(() => {
         <span class="ve__derived-label">
           Vaccine effectiveness against symptomatic illness
           <Hint
-            text="Proportional reduction in the probability of developing symptoms (not conditioned on infection)"
+            text="Proportional reduction in the probability of developing symptoms (not conditioned on infection). This is a combination of the two components below, and what vaccine effectiveness studies most often measure."
           />
         </span>
         <output class="ve__derived-value">
