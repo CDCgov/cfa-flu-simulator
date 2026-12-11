@@ -157,6 +157,11 @@ function formatPct(n: number): string {
   gap: 2rem;
 }
 
+.summary__rounding-note {
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
 .summary__title {
   font-size: 1rem;
   font-weight: 700;
