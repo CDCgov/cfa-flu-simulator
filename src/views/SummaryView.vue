@@ -70,19 +70,31 @@ const tables = computed<Table[]>(() => {
   ];
 });
 
-const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-function roundTo1000(n: number): number {
-  return Math.round(n / 1000) * 1000;
-}
+// Format counts of outcomes:
+// 0 => "0"
+// 0 to 1 => "<1"
+// 1 to 100 => integer floor
+// >100 => 3 sigfigs
+const wholeCountFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const significantCountFmt = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 3 });
 function formatCount(n: number): string {
-  return fmt.format(roundTo1000(n));
+  if (n === 0) return "0";
+  const magnitude = Math.abs(n);
+  if (magnitude < 1) return n < 0 ? ">−1" : "<1";
+  return (magnitude < 100 ? wholeCountFmt : significantCountFmt).format(n);
 }
 
+// Format percents:
+// <0.05% => "<0.05%"
+// 0.05% to 0.01% => "0.01%"
+// >0.01% => "xx.x%""
 const pctFmt = new Intl.NumberFormat("en-US", {
   style: "percent",
   maximumFractionDigits: 1,
 });
 function formatPct(n: number): string {
+  if (n === 0) return "0%";
+  if (Math.abs(n) < 0.0005) return n < 0 ? ">−0.05%" : "<0.05%";
   return pctFmt.format(n);
 }
 </script>
