@@ -43,35 +43,33 @@ label = "Low severity"
 # this is default
 
 [viral.moderate]
-label = "Moderate severity"
+label = "Moderate severity (e.g., 2009)"
 
 [viral.moderate.params]
 r0 = 1.5
-p_hosp_given_symp = [0.002, 0.005]
+p_hosp_given_symp = [0.002, 0.004]
 p_death_given_hosp = [0.020, 0.060]
 
 [viral.high]
-label = "High severity"
+label = "High severity (e.g., 1957)"
 
 [viral.high.params]
 r0 = 1.6
-p_hosp_given_symp = [0.005, 0.015]
+p_hosp_given_symp = [0.005, 0.011]
 p_death_given_hosp = [0.040, 0.080]
 
 [viral.very_high]
-label = "Very high severity"
+label = "Very high severity (e.g., 1918)"
 
 [viral.very_high.params]
 r0 = 1.8
-p_hosp_given_symp = [0.030, 0.090]
+p_hosp_given_symp = [0.030, 0.070]
 p_death_given_hosp = [0.100, 0.200]
 
 # ---- COMMUNITY ----
-# The community_effectiveness matrix is 2×2 (column-major), representing:
-#   [0] = children-children
-#   [1] = adults-children
-#   [2] = children-adults
-#   [3] = adults-adults
+# The community_effectiveness matrix is:
+# [child→child, child→adult, adult→child, adult→adult]
+
 # Matrices should be symmetric; values 1 and 2 should be identical.
 # Values should be within the field's min/max so its slider can show them.
 

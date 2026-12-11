@@ -94,8 +94,9 @@ def format_range(field: dict, bands: list[dict] | None, fields: dict) -> str:
         # The last band has no `to`: it runs to the field's max.
         edges = [low, *(band["to"] for band in bands[:-1]), high]
         return "; ".join(
-            f"{band['label']}: {format_number(start, kind)} to {format_number(end, kind)}"
-            for band, start, end in zip(bands, edges, edges[1:])
+            f"{band['label']}: {'>' if index else ''}{format_number(start, kind)}"
+            f" to {format_number(end, kind)}"
+            for index, (band, start, end) in enumerate(zip(bands, edges, edges[1:]))
         )
     separator = " to " if low < 0 else "–"
     return f"{format_number(low, kind)}{separator}{format_number(high, kind)}"

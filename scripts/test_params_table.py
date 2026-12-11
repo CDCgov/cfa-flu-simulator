@@ -83,8 +83,15 @@ class FormatRangeTest(unittest.TestCase):
 
     def test_bands_split_the_range_at_their_edges(self):
         field = {"type": "percent", "min": 0, "max": 1}
-        bands = [{"to": 0.33, "label": "Low"}, {"label": "High"}]
-        self.assertEqual(format_range_alone(field, bands), "Low: 0% to 33%; High: 33% to 100%")
+        bands = [
+            {"to": 0.05, "label": "Low"},
+            {"to": 0.25, "label": "Medium"},
+            {"label": "High"},
+        ]
+        self.assertEqual(
+            format_range_alone(field, bands),
+            "Low: 0% to 5%; Medium: >5% to 25%; High: >25% to 100%",
+        )
 
 
 if __name__ == "__main__":

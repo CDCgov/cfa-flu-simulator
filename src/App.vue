@@ -84,7 +84,7 @@ function handleTabChange(value: string | undefined) {
           <PopulationSection />
         </section>
         <section class="sidebar-group" aria-labelledby="viral-heading">
-          <h2 id="viral-heading">Viral characteristics</h2>
+          <h2 id="viral-heading">Transmission and severity</h2>
           <ViralSection />
         </section>
         <section class="sidebar-group">
