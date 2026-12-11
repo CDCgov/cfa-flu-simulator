@@ -101,11 +101,12 @@ function formatPct(n: number): string {
 
 <template>
   <div v-if="tables.length" class="summary">
-    <p v-if="tables.some((t) => t.hasMitigated)" class="summary__rounding-note">
-      Prevented counts and percentages are calculated from unrounded estimates and may not match values calculated
-      from the displayed, rounded counts.
-    </p>
-    <section v-for="t in tables" :key="t.kind" class="summary__section">
+    <section
+      v-for="t in tables"
+      :key="t.kind"
+      class="summary__section"
+      :data-review-table="t.kind"
+    >
       <h3 class="summary__title">{{ t.title }}</h3>
       <div class="summary__scroll">
         <table class="summary__table">
@@ -150,11 +151,6 @@ function formatPct(n: number): string {
   display: flex;
   flex-direction: column;
   gap: 2rem;
-}
-
-.summary__rounding-note {
-  font-size: var(--font-size-sm);
-  margin: 0;
 }
 
 .summary__title {

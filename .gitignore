@@ -3,6 +3,7 @@ public/wasm/
 .references/
 target/
 dist/
+build/
 CLAUDE.md
 docs/.vitepress/cache/
 docs/.vitepress/dist/
