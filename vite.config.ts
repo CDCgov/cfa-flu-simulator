@@ -1,6 +1,6 @@
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import vue from "@vitejs/plugin-vue";
 import MarkdownIt from "markdown-it";
@@ -19,12 +19,15 @@ function gitCommit(): string {
   }
 }
 
+// Must match the URL in loadWasm() (src/composables/useParams.ts). Fixed, not
+// taken from the checkout directory, so the build works wherever it is cloned.
+const WASM_OUT_DIR = "pandemic-flu-simulator";
+
 function cfasimWasm(modelDir = "model"): Plugin {
   return {
     name: "cfasim-wasm",
     configResolved(config) {
-      const name = basename(config.root);
-      const outDir = resolve(config.root, "public", "wasm", name);
+      const outDir = resolve(config.root, "public", "wasm", WASM_OUT_DIR);
       execSync(`wasm-pack build ${modelDir} --target web --out-dir ${outDir}`, {
         cwd: config.root,
         stdio: "inherit",
@@ -103,7 +106,7 @@ export default defineConfig({
     __GIT_COMMIT__: JSON.stringify(gitCommit()),
     __GIT_TAG__: JSON.stringify(process.env.GIT_TAG ?? ""),
     __SOURCE_URL__: JSON.stringify(
-      process.env.SOURCE_URL ?? "https://github.com/CDCgov/cfa-flu-simulator",
+      process.env.SOURCE_URL ?? "https://github.com/CDCgov/pandemic-flu-simulator",
     ),
     __CONTACT_EMAIL__: JSON.stringify(
       process.env.CONTACT_EMAIL ?? "Contact.CFA@cdc.gov",

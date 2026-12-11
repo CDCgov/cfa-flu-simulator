@@ -1,4 +1,4 @@
-# CFA Flu Simulator
+# CDC Pandemic Influenza Simulator
 
 **This project is currently in the early stages of development and not ready for use in production.**
 

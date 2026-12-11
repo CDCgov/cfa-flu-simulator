@@ -1,6 +1,6 @@
-# CFA Flu Simulator
+# CDC Pandemic Influenza Simulator
 
-The CFA Flu Simulator is a browser-based tool for exploring influenza scenarios.
+The CDC Pandemic Influenza Simulator is a browser-based tool for exploring influenza scenarios.
 It runs a SEIR compartmental model locally in the browser, so parameters can be changed and the epidemic curve redrawn without a round trip to a server.
 
 ::: warning This project is in the early stages of development and is not ready for production use.
@@ -44,4 +44,4 @@ Use of the simulator is limited to non-sensitive, publicly available data; see t
 
 [cc0]: https://creativecommons.org/publicdomain/zero/1.0/
 [apache]: http://www.apache.org/licenses/LICENSE-2.0.html
-[disclaimer]: https://github.com/CDCgov/cfa-flu-simulator/blob/main/DISCLAIMER.md
+[disclaimer]: https://github.com/CDCgov/pandemic-flu-simulator/blob/main/DISCLAIMER.md

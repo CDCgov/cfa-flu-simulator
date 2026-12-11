@@ -57,27 +57,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cfa-flu-simulator"
-version = "0.1.0"
-dependencies = [
- "cfasim-model",
- "console_error_panic_hook",
- "float_eq",
- "nalgebra",
- "ode_solvers",
- "paste",
- "serde",
- "serde-wasm-bindgen",
- "serde_json",
- "strum",
- "strum_macros",
- "toml",
- "tsify",
- "wasm-bindgen",
- "wasm-bindgen-test",
-]
-
-[[package]]
 name = "cfasim-model"
 version = "0.3.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -340,6 +319,27 @@ name = "oorandom"
 version = "11.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6790f58c7ff633d8771f42965289203411a5e5c68388703c06e14f24770b41e"
+
+[[package]]
+name = "pandemic-flu-simulator"
+version = "0.1.0"
+dependencies = [
+ "cfasim-model",
+ "console_error_panic_hook",
+ "float_eq",
+ "nalgebra",
+ "ode_solvers",
+ "paste",
+ "serde",
+ "serde-wasm-bindgen",
+ "serde_json",
+ "strum",
+ "strum_macros",
+ "toml",
+ "tsify",
+ "wasm-bindgen",
+ "wasm-bindgen-test",
+]
 
 [[package]]
 name = "paste"

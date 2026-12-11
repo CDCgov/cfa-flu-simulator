@@ -4,13 +4,13 @@ The test fixture `snapshots.json` is generated from the native Rust model.
 To update it after an intentional model change:
 
 ```sh
-cargo run -p cfa-flu-simulator --bin update_snapshot
+cargo run -p pandemic-flu-simulator --bin update_snapshot
 ```
 
 The generator can also write the same JSON document to standard output:
 
 ```sh
-cargo run -p cfa-flu-simulator --bin update_snapshot -- --stdout
+cargo run -p pandemic-flu-simulator --bin update_snapshot -- --stdout
 ```
 
 *Note*: The fixture *generation* is mildly platform-dependent.
