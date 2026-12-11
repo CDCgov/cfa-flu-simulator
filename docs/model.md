@@ -355,7 +355,7 @@ See the base model description above.
 
 #### Pandemic severity presets
 
-##### Low severity
+##### Low severity (default)
 
 - **Basic reproduction number:** 1.3
 - **Symptomatic-hospitalization ratio:** Children: 0.15%; Adults: 0.5%
@@ -373,7 +373,7 @@ See the base model description above.
 - **Symptomatic-hospitalization ratio:** Children: 0.5%; Adults: 1.5%
 - **Hospitalization-fatality ratio:** Children: 4%; Adults: 8%
 
-##### Very high severity (default)
+##### Very high severity
 
 - **Basic reproduction number:** 1.8
 - **Symptomatic-hospitalization ratio:** Children: 3%; Adults: 9%
@@ -442,7 +442,7 @@ See the base model description above.
 - **Range:** 0 to *Population size*
 - **Description:** Total number of vaccine doses available during the simulation
 
-#### Administration rate
+#### Daily administration rate
 
 - **Population presets:** 330 million: 2,000,000 (default); 10 million: 100,000; 1 million: 10,000
 - **Range:** 0 to *Population size* ÷ 10
@@ -494,18 +494,6 @@ See the base model description above.
 - **Default:** 75%
 - **Range:** Low: 0% to 30%; Medium: 30% to 60%; High: 60% to 100%
 - **Description:** Proportional reduction in the probability of developing symptoms, among people who become infected, after the second dose
-
-#### Vaccine effectiveness against onward transmission
-
-- **Default:** 0%
-- **Range:** Low: 0% to 5%; Medium: 5% to 25%; High: 25% to 75%
-- **Description:** Proportional reduction in infectiousness among people who become infected after vaccine protection develops
-
-#### Vaccine effectiveness for onward transmission (2nd dose) (two-dose schedule only)
-
-- **Default:** 0%
-- **Range:** Low: 0% to 5%; Medium: 5% to 25%; High: 25% to 75%
-- **Description:** Proportional reduction in infectiousness among people who become infected, after the second dose
 
 ### Antiviral treatment
 

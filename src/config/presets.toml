@@ -40,7 +40,6 @@ vaccine_administration_rate = 10_000
 [viral.low]
 label = "Low severity"
 
-
 [viral.moderate]
 label = "Moderate severity"
 
