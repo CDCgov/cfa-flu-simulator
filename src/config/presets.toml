@@ -41,28 +41,26 @@ vaccine_administration_rate = 10_000
 label = "Low severity"
 
 [viral.low.params]
-r0 = 1.5
-p_hosp_given_symp = [0.004, 0.007]
-p_death_given_hosp = [0.020, 0.055]
+r0 = 1.3
+p_hosp_given_symp = [0.0015, 0.005]
+p_death_given_hosp = [0.020, 0.060]
 
 [viral.moderate]
 label = "Moderate severity"
 
 [viral.moderate.params]
-r0 = 1.8
-p_hosp_given_symp = [0.005, 0.009]
-p_death_given_hosp = [0.031, 0.068]
+r0 = 1.5
+p_hosp_given_symp = [0.0015, 0.005]
+p_death_given_hosp = [0.020, 0.060]
 
 [viral.high]
 label = "High severity"
 
 [viral.high.params]
-r0 = 1.7
-p_hosp_given_symp = [0.007, 0.014]
-p_death_given_hosp = [0.040, 0.084]
+r0 = 1.6
+p_hosp_given_symp = [0.005, 0.015]
+p_death_given_hosp = [0.040, 0.080]
 
-# No params: this preset is the ui-params.toml defaults, so a fresh load
-# starts on a preset. It is not derived from the sources above.
 [viral.very_high]
 label = "Very high severity"
 
@@ -82,10 +80,10 @@ label = "Reduced child-child contact"
 label = "Reduced adult-adult contact"
 
 [community.adult_contact.params]
-community_effectiveness = [0.0, 0.0, 0.0, 0.5]
+community_effectiveness = [0.0, 0.0, 0.0, 0.4]
 
 [community.all_contacts]
 label = "All contacts reduced"
 
 [community.all_contacts.params]
-community_effectiveness = [0.5, 0.5, 0.5, 0.5]
+community_effectiveness = [0.4, 0.4, 0.4, 0.4]
