@@ -213,6 +213,8 @@ Let $f(t, A, B)$ be the flux from compartment $A$ to $B$ at time $t$.
 
 #### Vaccination
 
+Vaccine doses are allocated in proportion to population size (i.e., each child and each adult have the same probability of receiving a vaccine).
+
 Assume that first dose vaccination begins at some rate, continues at that rate, then stops.
 Second dose vaccinations occur in a similar block, delayed in time.
 Rates of first and second dose administration are such that, if the two vaccination blocks overlapped, they would hit the maximum rate.
