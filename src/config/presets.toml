@@ -3,7 +3,7 @@
 # by their ui-params.toml name; any field left out is held at its default there.
 # Population presets also set two vaccine fields, see below.
 
-# The first preset should match the default value in ui-params.toml.
+# Each group must include a preset without params, inheriting ui-params.toml.
 
 # ---- POPULATION ----
 # Initial infections scale with the population, keeping the default's
@@ -11,14 +11,11 @@
 #
 # The two vaccine values are set along with the population, at 50% of it in
 # doses and 1% of it per day, unless the user has changed either of them
-# from a preset's values. pop_330m leaves them out, so it takes the
+# from a preset's values. pop_330m takes all of its values from the
 # ui-params.toml defaults.
 
 [population.pop_330m]
 label = "330 million"
-
-[population.pop_330m.params]
-population = 330_000_000
 
 [population.pop_10m]
 label = "10 million"
@@ -80,9 +77,6 @@ label = "Very high severity"
 
 [community.child_contact]
 label = "Reduced child-child contact"
-
-[community.child_contact.params]
-community_effectiveness = [0.5, 0.0, 0.0, 0.0]
 
 [community.adult_contact]
 label = "Reduced adult-adult contact"
