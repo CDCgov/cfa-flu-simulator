@@ -112,15 +112,19 @@ There are other compartments that reflect real epidemiological processes but do 
 
 #### Transmission
 
-- $R_0$: basic reproduction number
+- $R_0$: Basic reproduction number.
+  The population-wide average effective contact rate $\beta = R_0 / T_I$ (i.e., the number of onward infections a single infectious person would cause per unit time in a fully susceptible population) is a derived quantity.
 - $\mathbf{C}$: relative contact rate matrix, in the absence of any changes in social contact.
   The effective contact rate between age groups $i$ and $j$ is $\beta c_{ij}$ (i.e., each person in group $i$ would cause $\beta c_{ij}$ infections in group $j$ per unit time if all members of $j$ were fully susceptible).
 
-Note that:
+The unnormalized relative rates are fixed at ([Litinova et al. (2025)](https://doi.org/10.1101/2025.11.20.25340662)):
 
-- The population-wide average effective contact rate $\beta = R_0 / T_I$ (i.e., the number of onward infections a single infectious person would cause per unit time in a fully susceptible population) is a derived quantity.
-- The user-input matrix is normalized so that the dominant eigenvalue of $\mathbf{C}$ is 1.
-  This ensures that the population-wide average effective contact rate is $\beta$.
+- child to child: 5.0
+- child to adult: 4.0
+- adult to child: 1.0
+- adult to adult: 5.0
+
+The matrix is normalized so that the dominant eigenvalue of $\mathbf{C}$ is 1, thus ensuring that the population-wide average effective contact rate is $\beta$.
 
 #### Times & delays
 
