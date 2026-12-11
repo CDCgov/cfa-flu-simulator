@@ -429,14 +429,14 @@ See the base model description above.
 
 #### Total doses available
 
-- **Default:** 165,000,000
+- **Population presets:** 330 million: 165,000,000 (default); 10 million: 5,000,000; 1 million: 500,000
 - **Range:** ≥ 0
 - **Description:** Total number of vaccine doses available during the simulation
 
 #### Administration rate
 
-- **Default:** 3,000,000
-- **Range:** 0–30,000,000
+- **Population presets:** 330 million: 3,300,000 (default); 10 million: 100,000; 1 million: 10,000
+- **Range:** ≥ 0
 - **Description:** Maximum number of vaccine doses that can be administered per day
 
 #### Delay between doses (two-dose schedule only)

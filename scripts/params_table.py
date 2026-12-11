@@ -3,41 +3,26 @@
 # requires-python = ">=3.12"
 # dependencies = []
 # ///
-"""Print Markdown parameter cards from ui-params.toml and presets.toml.
+"""Regenerate the "Parameter values" section of docs/model.md.
 
-Defaults, ranges, descriptions (`tooltip`), and references come from
-src/config/ui-params.toml. Each parameter may declare references as
+Everything after the `## Parameter values` heading is rewritten from
+src/config/ui-params.toml (labels, defaults, ranges, tooltips, citations)
+and src/config/presets.toml. Cards follow ui-params.toml order. A preset
+group is listed just before the first parameter it sets, and a parameter
+set by a preset shows the preset values in place of a default.
+
+A parameter may declare references, rendered as a list of links:
 
     citations = [{ text = "Qualls et al. (2017)", url = "https://..." }]
 
-which are rendered as a comma-separated list of Markdown links.
-
-Each `section` gets a heading and cards in ui-params.toml order. A preset
-group appears at the first parameter it controls, followed by separate
-parameter cards in their configured order.
-A preset's unspecified parameters take the ui-params default; a preset
-matching all defaults is marked "(default)".
-
-Named slider bands are shown in the range. Bands on a paired slider
-also apply to its second-dose field.
-
-Run from the repository root:
-
-    uv run scripts/params_table.py > /tmp/params.md
-    uv run scripts/params_table.py docs/model.md
-
-When a file is supplied, everything after its unique `## Parameter values`
-heading is replaced, through the end of the file.
+Run `plz parameters_table`, which also formats the result.
 """
 
-from __future__ import annotations
-
-import argparse
-import io
-import re
-import sys
 import tomllib
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+HEADING = "\n## Parameter values\n"
 
 SECTIONS = {
     "scenario": "Population and influenza characteristics",
@@ -46,301 +31,182 @@ SECTIONS = {
     "community": "Changes in social contact",
 }
 
-PRESET_GROUPS = {
-    "population": "Population size",
-    "viral": "Pandemic severity",
-    "community": "Contact pattern",
+# Population presets have no card of their own: their values are listed on
+# the card of each parameter they set.
+PRESET_TITLES = {
+    "viral": "Pandemic severity presets",
+    "community": "Contact pattern presets",
 }
 
-def number(x: float) -> str:
-    return f"{x:,}"
 
-
-def fmt(x: float, kind: str) -> str:
+def format_number(value: float, kind: str) -> str:
     if kind == "percent":
-        return f"{round(x * 100, 4):g}%"
-    return number(x)
+        return f"{round(value * 100, 4):g}%"
+    return f"{value:,}"
 
 
-def labelled(values: list, kind: str, labels: list[str | None]) -> str:
-    return "<br>".join(
-        f"{lab}: {fmt(v, kind)}" for lab, v in zip(labels, values) if lab is not None
+def format_value(field: dict, value, labels: dict) -> str:
+    kind = field.get("type", "float")
+    if kind == "select":
+        return next(o["label"] for o in field["options"] if o["value"] == value)
+    if not isinstance(value, list):
+        return format_number(value, kind)
+    names = labels["matrix"] if field.get("matrix") else labels["groups"]
+    return "; ".join(
+        f"{name}: {format_number(item, kind)}"
+        for name, item in zip(names, value)
+        if name is not None
     )
 
 
-def default_cell(field: dict, labels: dict[str, list[str | None]]) -> str:
-    kind = field.get("type", "float")
-    default = field["default"]
-    if kind == "select":
-        return next(o["label"] for o in field["options"] if o["value"] == default)
-    if field.get("matrix"):
-        return labelled(default, kind, labels["matrix"])
-    if isinstance(default, list):
-        return labelled(default, kind, labels["groups"])
-    return fmt(default, kind)
-
-
-def range_cell(field: dict, band_field: dict | None = None) -> str:
+def format_range(field: dict, bands: list[dict] | None) -> str:
     kind = field.get("type", "float")
     if kind == "select":
-        return ", ".join(o["label"] for o in field["options"])
-    lo, hi = field.get("min"), field.get("max")
-    source = band_field if band_field is not None else field
-    if source.get("bands") and (lo is None or hi is None):
-        raise ValueError(f"Band bounds missing for {field['label']}")
-    if lo is None:
-        return "" if hi is None else f"≤ {fmt(hi, kind)}"
-    if hi is None:
-        return f"≥ {fmt(lo, kind)}"
-    sep = " to " if lo < 0 else "–"
-    result = f"{fmt(lo, kind)}{sep}{fmt(hi, kind)}"
-    start = lo
-    band_ranges = []
-    fully_labelled = True
-    for band in source.get("bands", []):
-        end = min(hi, band.get("to", hi))
-        if end <= start:
-            continue
-        if band.get("label"):
-            lower = fmt(start, kind)
-            band_ranges.append(f"{band['label']}: {lower} to {fmt(end, kind)}")
-        else:
-            fully_labelled = False
-        start = end
-    if not band_ranges or not fully_labelled or start < hi:
-        band_ranges.insert(0, result)
-    return "; ".join(band_ranges)
+        return ", ".join(option["label"] for option in field["options"])
+    low, high = field.get("min"), field.get("max")
+    if low is None and high is None:
+        return ""
+    if high is None:
+        return f"≥ {format_number(low, kind)}"
+    if low is None:
+        return f"≤ {format_number(high, kind)}"
+    if bands:
+        # The last band has no `to`: it runs to the field's max.
+        edges = [low, *(band["to"] for band in bands[:-1]), high]
+        return "; ".join(
+            f"{band['label']}: {format_number(start, kind)} to {format_number(end, kind)}"
+            for band, start, end in zip(bands, edges, edges[1:])
+        )
+    separator = " to " if low < 0 else "–"
+    return f"{format_number(low, kind)}{separator}{format_number(high, kind)}"
 
 
-def citations_cell(field: dict) -> str:
-    return ", ".join(f"[{c['text']}]({c['url']})" for c in field.get("citations", []))
-
-
-def param_name(field: dict) -> str:
+def card_title(field: dict) -> str:
     if field.get("show_when_doses_2"):
         return f"{field['label']} (two-dose schedule only)"
     return field["label"]
 
 
-def resolved(preset: dict, key: str, config: dict):
-    """A preset's value for `key`, falling back to the ui-params default."""
-    return preset.get("params", {}).get(key, config[key]["default"])
+def preset_keys(choices: dict, fields: dict) -> list[str]:
+    """The fields any preset of a group sets, in ui-params.toml order."""
+    return [
+        key
+        for key in fields
+        if any(key in preset.get("params", {}) for preset in choices.values())
+    ]
 
 
-def default_preset(group: dict, keys: list[str], config: dict) -> str | None:
-    """The preset whose values all equal the ui-params defaults, if any."""
-    for pid, preset in group.items():
-        if all(resolved(preset, k, config) == config[k]["default"] for k in keys):
-            return pid
-    return None
+def preset_value(preset: dict, key: str, fields: dict):
+    """A preset's value for a field, which is the default when left out."""
+    return preset.get("params", {}).get(key, fields[key]["default"])
 
 
-def parameter_details(field: dict, band_field: dict | None = None) -> list[str]:
-    lines = []
-    ranges = range_cell(field, band_field)
-    if ranges:
-        lines.append(f"- **Range:** {ranges}")
-    if field.get("tooltip"):
-        lines.append(f"- **Description:** {field['tooltip']}")
-    references = citations_cell(field)
-    if references:
-        lines.append(f"- **References:** {references}")
+def default_marker(preset: dict, keys: list[str], fields: dict) -> str:
+    is_default = all(
+        preset_value(preset, key, fields) == fields[key]["default"] for key in keys
+    )
+    return " (default)" if is_default else ""
+
+
+def preset_card(title: str, choices: dict, fields: dict, labels: dict) -> list[str]:
+    keys = preset_keys(choices, fields)
+    lines = [f"#### {title}", ""]
+    for preset in choices.values():
+        name = preset["label"] + default_marker(preset, keys, fields)
+        values = [
+            format_value(fields[key], preset_value(preset, key, fields), labels)
+            for key in keys
+        ]
+        if len(keys) == 1:
+            lines.append(f"- **{name}:** {values[0]}")
+            continue
+        lines += [f"##### {name}", ""]
+        for key, value in zip(keys, values):
+            lines.append(f"- **{card_title(fields[key])}:** {value}")
+        lines.append("")
+    if len(keys) == 1:
+        lines.append("")
     return lines
 
 
-def preset_cards(
-    group: str,
-    presets: dict,
-    config: dict,
-    labels: dict[str, list[str | None]],
-    level: int,
-    band_sources: dict,
-) -> list[str]:
-    preset_keys = {k for p in presets.values() for k in p.get("params", {})}
-    keys = [k for k in config if k in preset_keys]
-    default_id = default_preset(presets, keys, config)
-    if group == "population":
-        if keys != ["population"]:
-            raise ValueError("Population presets must control only population")
-        field = config["population"]
-        choices = []
-        for pid, preset in presets.items():
-            value = default_cell(
-                {**field, "default": resolved(preset, "population", config)}, labels
-            )
-            choices.append(value + (" (default)" if pid == default_id else ""))
-        return [
-            f"{'#' * level} {param_name(field)}",
-            "",
-            f"- **Presets:** {'; '.join(choices)}",
-            *parameter_details(field, band_sources.get("population")),
-            "",
-        ]
-    title = PRESET_GROUPS.get(group, group.capitalize())
-    out = [f"{'#' * level} {title} presets", ""]
-    if group == "community":
-        if keys != ["community_effectiveness"]:
-            raise ValueError("Community presets must control only community_effectiveness")
-        field = config["community_effectiveness"]
-        for pid, preset in presets.items():
-            name = preset["label"] + (" (default)" if pid == default_id else "")
-            value = default_cell(
-                {**field, "default": resolved(preset, "community_effectiveness", config)},
-                labels,
-            ).replace("<br>", "; ")
-            out.append(f"- **{name}:** {value}")
-        return [*out, ""]
-    for pid, preset in presets.items():
-        name = preset["label"] + (" (default)" if pid == default_id else "")
-        out += [f"{'#' * (level + 1)} {name}", ""]
-        for k in keys:
-            f = config[k]
-            value = default_cell({**f, "default": resolved(preset, k, config)}, labels)
-            out.append(f"- **{param_name(f)}:** {value.replace('<br>', '; ')}")
-        out.append("")
-    return out
+def population_presets_line(key: str, choices: dict, fields: dict, labels: dict) -> str:
+    """One parameter's value under each population preset."""
+    values = []
+    for preset in choices.values():
+        value = format_value(fields[key], preset_value(preset, key, fields), labels)
+        # The population's own values need no label: they are the presets.
+        name = "" if key == "population" else f"{preset['label']}: "
+        values.append(name + value + default_marker(preset, [key], fields))
+    title = "Presets" if key == "population" else "Population presets"
+    return f"- **{title}:** {'; '.join(values)}"
 
 
-def build_tables(config: dict, presets: dict, level: int = 3) -> str:
+def build(config: dict, presets: dict) -> str:
+    fields = {key: table for key, table in config.items() if "section" in table}
+
     groups = config["population_fraction_labels"]["default"]
-    singular = {"Children": "child", "Adults": "adult"}
-    names = [singular.get(g, g.lower()) for g in groups]
-    # community_effectiveness is a flattened, symmetric group-by-group matrix;
-    # the lower triangle duplicates the upper one and is dropped (None)
+    singular_names = {"Children": "child", "Adults": "adult"}
+    singular = [singular_names.get(group, group.lower()) for group in groups]
+    # community_effectiveness is a flattened symmetric matrix: the lower
+    # triangle repeats the upper one and is left out (None).
     matrix = [
-        f"{a.capitalize()}–{b}" if i <= j else None
-        for i, a in enumerate(names)
-        for j, b in enumerate(names)
+        f"{row.capitalize()}–{column}" if i <= j else None
+        for i, row in enumerate(singular)
+        for j, column in enumerate(singular)
     ]
-    labels: dict[str, list[str | None]] = {"groups": groups, "matrix": matrix}
+    labels = {"groups": groups, "matrix": matrix}
 
-    fields = {
-        k: v
-        for k, v in config.items()
-        if isinstance(v, dict) and "label" in v and "section" in v
+    group_of = {
+        key: group
+        for group, choices in presets.items()
+        for key in preset_keys(choices, fields)
     }
-    preset_groups = {}
-    for group, choices in presets.items():
-        keys = {k for choice in choices.values() for k in choice.get("params", {})}
-        for key in keys:
-            if key not in fields:
-                raise ValueError(f'Preset group "{group}" references unknown field "{key}"')
-            if key in preset_groups:
-                raise ValueError(f'Field "{key}" belongs to multiple preset groups')
-            preset_groups[key] = group
-        if len({fields[key]["section"] for key in keys}) > 1:
-            raise ValueError(f'Preset group "{group}" spans multiple sections')
-    band_sources = {
-        f["range_with"]: f
-        for f in fields.values()
-        if f.get("range_with") and f.get("bands")
-    }
+    # A paired slider's bands also describe its second-dose field.
+    bands = {}
+    for key, field in fields.items():
+        if "bands" in field:
+            bands[key] = field["bands"]
+            if "range_with" in field:
+                bands[field["range_with"]] = field["bands"]
 
-    out: list[str] = []
+    lines: list[str] = []
     for section, title in SECTIONS.items():
-        section_fields = [
-            (k, f)
-            for k, f in fields.items()
-            if f["section"] == section
-        ]
-        if not section_fields:
-            continue
-        out += [f"{'#' * level} {title}", ""]
-        emitted_groups = set()
-        for k, f in section_fields:
-            if k in preset_groups:
-                group = preset_groups[k]
-                if group not in emitted_groups:
-                    out += preset_cards(
-                        group, presets[group], fields, labels, level + 1, band_sources
-                    )
-                    emitted_groups.add(group)
-                if group != "population":
-                    out += [
-                        f"{'#' * (level + 1)} {param_name(f)}",
-                        "",
-                        *parameter_details(f, band_sources.get(k)),
-                        "",
-                    ]
+        lines += [f"### {title}", ""]
+        shown = set()
+        for key, field in fields.items():
+            if field["section"] != section:
                 continue
-            value = default_cell(f, labels).replace("<br>", "; ")
-            out += [
-                f"{'#' * (level + 1)} {param_name(f)}",
-                "",
-                f"- **Default:** {value}",
-                *parameter_details(f, band_sources.get(k)),
-                "",
-            ]
-    return "\n".join(out).rstrip()
+            group = group_of.get(key)
+            if group in PRESET_TITLES and group not in shown:
+                shown.add(group)
+                lines += preset_card(PRESET_TITLES[group], presets[group], fields, labels)
 
-
-def update_file(path: Path, text: str) -> None:
-    with path.open(encoding="utf-8", newline="") as file:
-        contents = file.read()
-
-    lines = contents.splitlines(keepends=True)
-    matches = []
-    fence_char = ""
-    fence_length = 0
-    for i, line in enumerate(lines):
-        fence = re.match(r"^ {0,3}(`{3,}|~{3,})([^\r\n]*)", line)
-        if fence_char:
-            if (
-                fence
-                and fence.group(1)[0] == fence_char
-                and len(fence.group(1)) >= fence_length
-                and not fence.group(2).strip()
-            ):
-                fence_char = ""
-            continue
-        if fence:
-            fence_char = fence.group(1)[0]
-            fence_length = len(fence.group(1))
-        elif re.fullmatch(r"##[ \t]+Parameter values[ \t]*(?:\r?\n)?", line):
-            matches.append(i)
-
-    if len(matches) != 1:
-        raise ValueError(f"{path}: expected exactly one ## Parameter values heading")
-
-    index = matches[0]
-    newline = "\r\n" if lines[index].endswith("\r\n") else "\n"
-    prefix = "".join(lines[: index + 1])
-    if not prefix.endswith("\n"):
-        prefix += newline
-    with path.open("w", encoding="utf-8", newline="") as file:
-        file.write(prefix + newline + text.replace("\n", newline))
+            lines += [f"#### {card_title(field)}", ""]
+            if group == "population":
+                lines.append(population_presets_line(key, presets[group], fields, labels))
+            elif group is None:
+                default = format_value(field, field["default"], labels)
+                lines.append(f"- **Default:** {default}")
+            range_text = format_range(field, bands.get(key))
+            if range_text:
+                lines.append(f"- **Range:** {range_text}")
+            if "tooltip" in field:
+                lines.append(f"- **Description:** {field['tooltip']}")
+            if "citations" in field:
+                links = ", ".join(f"[{c['text']}]({c['url']})" for c in field["citations"])
+                lines.append(f"- **References:** {links}")
+            lines.append("")
+    return "\n".join(lines)
 
 
 def main() -> None:
-    root = Path(__file__).resolve().parent.parent
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
-        "--params", type=Path, default=root / "src/config/ui-params.toml"
-    )
-    parser.add_argument(
-        "--presets", type=Path, default=root / "src/config/presets.toml"
-    )
-    parser.add_argument("--level", type=int, default=3, help="section heading level")
-    parser.add_argument(
-        "file",
-        nargs="?",
-        type=Path,
-        help="replace everything after the ## Parameter values heading in this file",
-    )
-    args = parser.parse_args()
-
-    with args.params.open("rb") as f:
-        config = tomllib.load(f)
-    with args.presets.open("rb") as f:
-        presets = tomllib.load(f)
-    text = build_tables(config, presets, args.level) + "\n"
-    if args.file:
-        update_file(args.file, text)
-    else:
-        if not isinstance(sys.stdout, io.TextIOWrapper):
-            raise RuntimeError("Cannot configure stdout encoding as UTF-8")
-        sys.stdout.reconfigure(encoding="utf-8")
-        sys.stdout.write(text)
+    config = tomllib.loads((ROOT / "src/config/ui-params.toml").read_text("utf-8"))
+    presets = tomllib.loads((ROOT / "src/config/presets.toml").read_text("utf-8"))
+    path = ROOT / "docs/model.md"
+    before, heading, _ = path.read_text("utf-8").partition(HEADING)
+    if not heading:
+        raise SystemExit(f"{path}: no '## Parameter values' heading")
+    path.write_text(before + heading + "\n" + build(config, presets), "utf-8")
 
 
 if __name__ == "__main__":
