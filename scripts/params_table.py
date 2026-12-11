@@ -11,7 +11,8 @@ and src/config/presets.toml. Cards follow ui-params.toml order. A preset
 group is listed just before the first parameter it sets, and a parameter
 set by a preset shows the preset values in place of a default.
 
-A parameter may declare references, rendered as a list of links:
+A bound that follows other parameters (`max_from`) is written out with
+their labels. A parameter may declare references, rendered as a list of links:
 
     citations = [{ text = "Qualls et al. (2017)", url = "https://..." }]
 
@@ -59,11 +60,26 @@ def format_value(field: dict, value, labels: dict) -> str:
     )
 
 
-def format_range(field: dict, bands: list[dict] | None) -> str:
+def derived_max(derived: dict, fields: dict) -> str:
+    """A `max_from` bound in words: (param - minus) / divided_by."""
+    text = f"*{fields[derived['param']]['label']}*"
+    if "minus" in derived:
+        text += f" − *{fields[derived['minus']]['label']}*"
+    if "divided_by" in derived:
+        if "minus" in derived:
+            text = f"({text})"
+        text += f" ÷ {derived['divided_by']:,}"
+    return text
+
+
+def format_range(field: dict, bands: list[dict] | None, fields: dict) -> str:
     kind = field.get("type", "float")
     if kind == "select":
         return ", ".join(option["label"] for option in field["options"])
     low, high = field.get("min"), field.get("max")
+    if "max_from" in field:
+        upper = derived_max(field["max_from"], fields)
+        return f"≤ {upper}" if low is None else f"{format_number(low, kind)} to {upper}"
     if low is None and high is None:
         return ""
     if high is None:
@@ -187,7 +203,7 @@ def build(config: dict, presets: dict) -> str:
             elif group is None:
                 default = format_value(field, field["default"], labels)
                 lines.append(f"- **Default:** {default}")
-            range_text = format_range(field, bands.get(key))
+            range_text = format_range(field, bands.get(key), fields)
             if range_text:
                 lines.append(f"- **Range:** {range_text}")
             if "tooltip" in field:

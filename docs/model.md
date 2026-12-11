@@ -424,25 +424,25 @@ See the base model description above.
 #### Start of vaccination campaign
 
 - **Default:** 100
-- **Range:** 0–200
+- **Range:** 0 to *Simulation duration (days)*
 - **Description:** Simulation day on which vaccine administration begins
 
 #### Total doses available
 
 - **Population presets:** 330 million: 165,000,000 (default); 10 million: 5,000,000; 1 million: 500,000
-- **Range:** ≥ 0
+- **Range:** 0 to *Population size*
 - **Description:** Total number of vaccine doses available during the simulation
 
 #### Administration rate
 
 - **Population presets:** 330 million: 3,300,000 (default); 10 million: 100,000; 1 million: 10,000
-- **Range:** ≥ 0
+- **Range:** 0 to *Population size* ÷ 10
 - **Description:** Maximum number of vaccine doses that can be administered per day
 
 #### Delay between doses (two-dose schedule only)
 
 - **Default:** 30
-- **Range:** 14–200
+- **Range:** 14 to *Simulation duration (days)*
 - **Description:** Time that a person must wait before receiving their second dose, in days
 
 #### Fraction of vaccinees who receive 2 doses (two-dose schedule only)
@@ -534,13 +534,13 @@ See the base model description above.
 #### Start day
 
 - **Default:** 60
-- **Range:** 0–200
+- **Range:** 0 to *Simulation duration (days)*
 - **Description:** First simulation day on which the change in contact rates takes effect
 
 #### Duration (days)
 
 - **Default:** 20
-- **Range:** 1–140
+- **Range:** 1 to *Simulation duration (days)* − *Start day*
 - **Description:** Number of days the change in contact rates remains in effect
 - **References:** [Qualls et al. (2017)](http://dx.doi.org/10.15585/mmwr.rr6601a1)
 

@@ -8,6 +8,10 @@
 # "scenario", "vaccine", "antivirals", "community". Adding a field
 # here automatically adds it to the PDF export; no other edits required.
 # For fields only shown when the vaccine is 2-dose, set `show_when_doses_2 = true`.
+# A field whose upper bound follows other parameters declares `max_from` in
+# place of `max`: `{ param = "days" }`, optionally with `minus = "<param>"`
+# and `divided_by = <number>`, read as (param - minus) / divided_by. Both the
+# form and the model-description parameter cards take the bound from it.
 # Visible entries follow the sidebar order where possible. That order is used
 # by the PDF report and the model-description parameter cards.
 # Optional `citations = [{ text = "Author et al. (2020)", url = "https://..." }]`
@@ -167,7 +171,7 @@ section = "vaccine"
 label = "Start of vaccination campaign"
 tooltip = "Simulation day on which vaccine administration begins"
 min = 0
-max = 200 # clamped to days at runtime
+max_from = { param = "days" }
 step = 1
 default = 100
 type = "integer"
@@ -178,6 +182,7 @@ section = "vaccine"
 label = "Total doses available"
 tooltip = "Total number of vaccine doses available during the simulation"
 min = 0
+max_from = { param = "population" }
 step = 10_000
 default = 165_000_000
 type = "integer"
@@ -188,6 +193,7 @@ section = "vaccine"
 label = "Administration rate"
 tooltip = "Maximum number of vaccine doses that can be administered per day"
 min = 0
+max_from = { param = "population", divided_by = 10 }
 step = 1_000
 default = 3_300_000
 type = "integer"
@@ -199,7 +205,7 @@ show_when_doses_2 = true
 label = "Delay between doses"
 tooltip = "Time that a person must wait before receiving their second dose, in days"
 min = 14
-max = 200 # clamped to days at runtime
+max_from = { param = "days" }
 step = 1
 default = 30
 type = "integer"
@@ -390,7 +396,7 @@ section = "community"
 label = "Start day"
 tooltip = "First simulation day on which the change in contact rates takes effect"
 min = 0
-max = 200 # clamped to days at runtime
+max_from = { param = "days" }
 step = 1
 default = 60
 type = "integer"
@@ -402,7 +408,7 @@ label = "Duration (days)"
 tooltip = "Number of days the change in contact rates remains in effect"
 citations = [{ text = "Qualls et al. (2017)", url = "http://dx.doi.org/10.15585/mmwr.rr6601a1" }]
 min = 1
-max = 140 # clamped to days-start at runtime
+max_from = { param = "days", minus = "community_start" }
 step = 1
 default = 20
 type = "integer"

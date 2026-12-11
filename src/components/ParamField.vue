@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { NumberInput } from "cfasim-ui/components";
-import { getField } from "../config/uiConfig";
+import { useParams } from "../composables/useParams";
+import { fieldMax, getField } from "../config/uiConfig";
 
 const props = defineProps<{
   path: string;
@@ -10,9 +11,6 @@ const props = defineProps<{
   // slider: `modelValue` is the lower handle, `upperValue` the upper.
   paired?: boolean;
   upperValue?: number;
-  // Optional runtime overrides (e.g. community.start max depends on `days`)
-  min?: number;
-  max?: number;
   disabledRanges?: [number, number][];
 }>();
 const emit = defineEmits<{
@@ -20,7 +18,10 @@ const emit = defineEmits<{
   (e: "update:upperValue", v: number): void;
 }>();
 
+const { params } = useParams();
 const cfg = computed(() => getField(props.path));
+// Fixed in ui-params.toml, or following other parameters (`max_from`).
+const max = computed(() => fieldMax(cfg.value, params));
 
 const numberType = computed<"integer" | "float">(() =>
   cfg.value.type === "integer" ? "integer" : "float",
@@ -55,8 +56,8 @@ const hint = computed(() =>
     :bands="cfg.bands"
     :label="label"
     :hint="hint"
-    :min="min ?? cfg.min"
-    :max="max ?? cfg.max"
+    :min="cfg.min"
+    :max="max"
     :step="cfg.step"
     :percent="percent"
     :number-type="numberType"
@@ -69,8 +70,8 @@ const hint = computed(() =>
     :bands="cfg.bands"
     :label="label"
     :hint="hint"
-    :min="min ?? cfg.min"
-    :max="max ?? cfg.max"
+    :min="cfg.min"
+    :max="max"
     :step="cfg.step"
     :slider="cfg.slider"
     :disabled-ranges="disabledRanges"
