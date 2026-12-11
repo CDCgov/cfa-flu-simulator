@@ -45,6 +45,7 @@ const gitCommit = __GIT_COMMIT__;
 const gitTag = __GIT_TAG__;
 const sourceUrl = __SOURCE_URL__;
 const contactEmail = __CONTACT_EMAIL__;
+const behindTheModelUrl = __BEHIND_THE_MODEL_URL__;
 
 function handleTabChange(value: string | undefined) {
   const match = tabs.find((candidate) => candidate.value === value);
@@ -65,9 +66,12 @@ function handleTabChange(value: string | undefined) {
         illustrative scenario comparisons and are not exact forecasts for any community.
 
         Hover over the
-        <Hint text="" /> icons for more information about each parameter, and read our
-        <a href="https://example.com">Behind the Model</a> to learn more
-        about the modeling methods.
+        <Hint text="" /> icons for more information about each parameter.
+        <template v-if="behindTheModelUrl">
+          Read our
+          <a :href="behindTheModelUrl">Behind the Model</a> to learn more
+          about the modeling methods.
+        </template>
       </p>
       <template v-if="ready">
         <Button class="sidebar-reset" variant="neutral" @click="handleReset">Reset</Button>
