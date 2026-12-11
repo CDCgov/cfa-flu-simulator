@@ -1,259 +1,169 @@
-import { spawn } from "node:child_process";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { createServer } from "vite";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const OUTPUT_DIR = resolve(
-  ROOT,
-  process.env.REVIEW_OUTPUT_DIR ?? "build/review",
-);
-const FIGURES_DIR = join(OUTPUT_DIR, "figures");
-const MODEL_DOC = join(ROOT, "docs/model.md");
-const DEFAULT_REFERENCE_DOC = join(ROOT, "reference.docx");
-const configuredReferenceDoc =
-  process.env.REVIEW_REFERENCE_DOCX ??
-  process.argv
-    .find((arg) => arg.startsWith("--reference-doc="))
-    ?.slice("--reference-doc=".length);
-const REFERENCE_DOC = configuredReferenceDoc
-  ? resolve(ROOT, configuredReferenceDoc)
-  : (await exists(DEFAULT_REFERENCE_DOC) ? DEFAULT_REFERENCE_DOC : null);
+const OUTPUT_DIR = "build/review";
+const UI_TEXT = JSON.parse(readFileSync("src/config/ui-text.json", "utf8"));
 
-const CHART_TIMEOUT = 120_000;
+// The scenario the charts and tables show: the defaults plus these parameters.
+const SCENARIO_QUERY = "?vaccine_enabled=true";
 
-function normalizeText(value) {
-  return value.replace(/\s+/g, " ").trim();
-}
+// Narrow enough that every chart grid is a single column, so all figures
+// share one width and their text is the same size in the document.
+const VIEWPORT = { width: 1100, height: 1200 };
 
-function markdownCell(value) {
-  return normalizeText(value).replaceAll("|", "\\|");
-}
-
-function markdownTable(table) {
-  const header = table.head.map(markdownCell);
-  const separator = table.head.map(() => "---");
-  const rows = table.body.map((row) => row.map(markdownCell));
-  return [
-    `| ${header.join(" | ")} |`,
-    `| ${separator.join(" | ")} |`,
-    ...rows.map((row) => `| ${row.join(" | ")} |`),
-  ].join("\n");
-}
-
-async function exists(path) {
-  try {
-    await readFile(path);
-    return true;
-  } catch {
-    return false;
+// Fails on a renamed or removed key, so it cannot reach the document as
+// "undefined".
+function uiText(key) {
+  let value = UI_TEXT;
+  for (const part of key.split(".")) value = value?.[part];
+  if (typeof value !== "string") {
+    throw new Error(`src/config/ui-text.json has no "${key}"`);
   }
+  return value;
 }
 
-function startVite() {
-  const server = spawn(
-    "pnpm",
-    ["exec", "vite", "--host", "127.0.0.1", "--port", "0"],
-    {
-      cwd: ROOT,
-      stdio: ["ignore", "pipe", "pipe"],
-    },
-  );
+function clean(text) {
+  return text.replace(/\s+/g, " ").trim();
+}
 
-  return new Promise((resolveServer, reject) => {
-    let output = "";
-    let settled = false;
-    const timeout = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      server.kill("SIGTERM");
-      reject(new Error(`Timed out starting Vite.\n${output}`));
-    }, 60_000);
+function markdownRow(cells) {
+  const escaped = cells.map((cell) => clean(cell).replaceAll("|", "\\|"));
+  return `| ${escaped.join(" | ")} |`;
+}
 
-    const onOutput = (chunk) => {
-      output += chunk.toString();
-      const match = output.match(/http:\/\/127\.0\.0\.1:(\d+)\//);
-      if (!match || settled) return;
-      settled = true;
-      clearTimeout(timeout);
-      resolveServer({ server, url: match[0] });
-    };
+function markdownTable([head, ...body]) {
+  const separator = head.map(() => "---");
+  return [head, separator, ...body].map(markdownRow).join("\n");
+}
 
-    server.stdout.on("data", onOutput);
-    server.stderr.on("data", onOutput);
-    server.on("error", (error) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timeout);
-      reject(error);
+async function captureCharts(page) {
+  const charts = [];
+  for (const chart of await page.locator("[data-review-chart]").all()) {
+    const title = clean(await chart.locator("h2, h3").innerText());
+    // The heading of the section a set of charts sits under, if it has one.
+    const group = await chart.evaluate(
+      (element) =>
+        element.closest("section:has(> h1)")?.querySelector("h1").textContent,
+    );
+    const file = `figures/${await chart.getAttribute("data-review-chart")}.png`;
+    await chart.locator(".line-chart-wrapper > svg").screenshot({
+      path: `${OUTPUT_DIR}/${file}`,
+      // Each heading overlaps the top few pixels of its chart.
+      style: "h2, h3 { visibility: hidden }",
     });
-    server.on("exit", (code) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timeout);
-      reject(new Error(`Vite exited before starting (code ${code}).\n${output}`));
-    });
-  });
+    charts.push({ title, file, group });
+  }
+  return charts;
 }
 
-function stopVite(server) {
-  if (server.exitCode === null) server.kill("SIGTERM");
+// The summary tab stays mounted while hidden, so its text is readable from
+// the charts tab.
+async function readNotes(page) {
+  const notes = await page.locator(".summary > p").allTextContents();
+  return notes.map(clean);
 }
 
-async function extractText(page, selector) {
-  return normalizeText(await page.locator(selector).innerText());
-}
-
-async function extractTables(page) {
-  return page.locator("[data-review-table]").evaluateAll((sections) =>
+function readTables(page) {
+  return page.locator(".summary__section").evaluateAll((sections) =>
     sections.map((section) => ({
-      title: section.querySelector(".summary__title")?.textContent ?? "",
-      head: Array.from(section.querySelectorAll("thead th")).map(
-        (cell) => cell.textContent ?? "",
-      ),
-      body: Array.from(section.querySelectorAll("tbody tr")).map((row) =>
-        Array.from(row.querySelectorAll("td")).map(
-          (cell) => cell.textContent ?? "",
-        ),
+      title: section.querySelector(".summary__title").textContent,
+      rows: Array.from(section.querySelectorAll("tr"), (row) =>
+        Array.from(row.children, (cell) => cell.textContent),
       ),
     })),
   );
 }
 
-async function captureCharts(page) {
-  const charts = page.locator("[data-review-chart]");
-  const count = await charts.count();
-  const captured = [];
-
-  for (let i = 0; i < count; i++) {
-    const chart = charts.nth(i);
-    const id = await chart.getAttribute("data-review-chart");
-    if (!id) throw new Error(`Chart ${i} has no data-review-chart identifier`);
-
-    const title =
-      (await chart.getAttribute("data-review-title")) ??
-      normalizeText(await chart.locator("h2, h3").first().innerText());
-    if (!title) throw new Error(`Chart ${id} has no title`);
-
-    const menuButton = chart.locator(".chart-menu-button").first();
-    await menuButton.waitFor({ state: "visible", timeout: CHART_TIMEOUT });
-    await chart.hover();
-    await menuButton.click();
-    const savePng = page.getByRole("menuitem", { name: "Save PNG" });
-    await savePng.waitFor({ state: "visible", timeout: CHART_TIMEOUT });
-    const filename = `${id}.png`;
-    const downloadPromise = page.waitForEvent("download");
-    await savePng.click();
-    const download = await downloadPromise;
-    await download.saveAs(join(FIGURES_DIR, filename));
-    captured.push({ title, filename });
-  }
-
-  return captured;
-}
-
-async function writeMarkdown({ title, intro, sidebar, charts, tables }) {
-  const model = await readFile(MODEL_DOC, "utf8");
-  const chartMarkdown = charts
-    .map(({ title: chartTitle, filename }) =>
-      [`### ${chartTitle}`, `![${chartTitle}](figures/${filename})`].join("\n\n"),
-    )
-    .join("\n\n");
-  const tableMarkdown = tables
-    .map((table) => `### ${normalizeText(table.title)}\n\n${markdownTable(table)}`)
-    .join("\n\n");
-
-  const markdown = [
-    `# ${title}`,
-    intro,
-    "## About this simulator",
-    sidebar,
-    "## Scenario used for charts and tables",
-    "The simulator's configured default parameters were used, with vaccination enabled. Other intervention settings retain their configured defaults.",
-    "## Incidence charts",
-    chartMarkdown,
-    "## Summary tables",
-    tableMarkdown,
-    "## Technical model description",
-    model.trim().replace(/^# Model description\s*\n+/, ""),
-    "",
-  ].join("\n\n");
-
-  await writeFile(join(OUTPUT_DIR, "review.md"), markdown);
-}
-
-async function runPandoc() {
-  const args = [
-    "review.md",
-    "--from=gfm+tex_math_dollars",
-    "--standalone",
-    "--resource-path=.",
-  ];
-  if (REFERENCE_DOC) args.push(`--reference-doc=${REFERENCE_DOC}`);
-  args.push("--output=review.docx");
-
-  const { execFile } = await import("node:child_process");
-  await new Promise((resolveProcess, reject) => {
-    execFile("pandoc", args, { cwd: OUTPUT_DIR }, (error, stdout, stderr) => {
-      if (error) {
-        reject(new Error(`Pandoc failed.\n${stdout}\n${stderr}`, { cause: error }));
-      } else {
-        resolveProcess();
-      }
-    });
-  });
-}
-
-async function main() {
-  await rm(OUTPUT_DIR, { recursive: true, force: true });
-  await mkdir(FIGURES_DIR, { recursive: true });
-
-  const { server, url } = await startVite();
-  let browser;
+async function readApp(url) {
+  const browser = await chromium.launch();
   try {
-    browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({
-      viewport: { width: 1600, height: 1200 },
+      viewport: VIEWPORT,
       deviceScaleFactor: 2,
+      colorScheme: "light",
     });
-    await page.emulateMedia({ colorScheme: "light" });
-
-    const reviewUrl = `${url}?vaccine_enabled=true`;
-    await page.goto(reviewUrl, { waitUntil: "domcontentloaded" });
-    await page
-      .locator('[data-review-ready="true"]')
-      .waitFor({ state: "attached", timeout: CHART_TIMEOUT });
-
-    const title = await extractText(page, '[data-review="main-intro"] h1');
-    const intro = await extractText(page, '[data-review="main-intro"] p');
-    const sidebar = await extractText(page, '[data-review="sidebar-intro"]');
-    const charts = await captureCharts(page);
-
-    await page.goto(`${reviewUrl}#summary`, { waitUntil: "domcontentloaded" });
-    await page
-      .locator("[data-review-table]")
-      .first()
-      .waitFor({ state: "visible", timeout: CHART_TIMEOUT });
-    const tables = await extractTables(page);
-
-    await writeMarkdown({ title, intro, sidebar, charts, tables });
-    await runPandoc();
-
-    console.log(`Wrote ${relative(ROOT, join(OUTPUT_DIR, "review.docx"))}`);
-    console.log(`Markdown and figures are in ${relative(ROOT, OUTPUT_DIR)}`);
-    if (!REFERENCE_DOC) {
-      console.warn(
-        "No reference DOCX configured; set REVIEW_REFERENCE_DOCX to apply a Word template.",
-      );
-    }
+    await page.goto(url + SCENARIO_QUERY);
+    await page.locator("[data-review-chart]").first().waitFor();
+    const app = {
+      scenario: await page.locator(".results__header > *").allInnerTexts(),
+      charts: await captureCharts(page),
+      notes: await readNotes(page),
+      tables: await readTables(page),
+    };
+    if (app.tables.length === 0) throw new Error("Found no summary tables");
+    return app;
   } finally {
-    await browser?.close();
-    stopVite(server);
+    await browser.close();
   }
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
+function toMarkdown({ scenario, charts, notes, tables }) {
+  const blocks = [
+    uiText("intro"),
+    "# About this simulator",
+    uiText("sidebar.intro"),
+  ];
+  // Each sidebar group's heading, then the rest of its text.
+  for (const { heading, ...rest } of Object.values(UI_TEXT.sidebar.groups)) {
+    blocks.push(`## ${heading}`, ...Object.values(rest));
+  }
+  blocks.push(
+    "# Scenario used for charts and tables",
+    ...scenario.map(clean),
+    `# ${uiText("tabs.charts")}`,
+  );
+  let currentGroup;
+  for (const { title, file, group } of charts) {
+    if (group && group !== currentGroup) blocks.push(`## ${clean(group)}`);
+    currentGroup = group;
+    blocks.push(`${group ? "###" : "##"} ${title}`, `![${title}](${file})`);
+  }
+  blocks.push(`# ${uiText("tabs.summary")}`, ...notes);
+  for (const { title, rows } of tables) {
+    blocks.push(`## ${clean(title)}`, markdownTable(rows));
+  }
+  return blocks.join("\n\n") + "\n";
+}
+
+rmSync(OUTPUT_DIR, { recursive: true, force: true });
+mkdirSync(`${OUTPUT_DIR}/figures`, { recursive: true });
+
+const server = await createServer({
+  server: { host: "127.0.0.1", port: 0 },
+  logLevel: "warn",
 });
+await server.listen();
+let app;
+try {
+  app = await readApp(server.resolvedUrls.local[0]);
+} finally {
+  await server.close();
+}
+
+writeFileSync(`${OUTPUT_DIR}/review.md`, toMarkdown(app));
+
+const commit = execFileSync("git", ["describe", "--always", "--dirty"])
+  .toString()
+  .trim();
+const today = new Date().toISOString().slice(0, 10);
+
+// docs/model.md follows the generated sections as a second input. Extra
+// arguments go to pandoc, e.g. --reference-doc=template.docx
+execFileSync(
+  "pandoc",
+  [
+    `${OUTPUT_DIR}/review.md`,
+    "docs/model.md",
+    "--from=gfm+tex_math_dollars",
+    `--resource-path=${OUTPUT_DIR}`,
+    `--metadata=title:${uiText("title")}`,
+    `--metadata=subtitle:${uiText("links.source_code")} at ${commit}`,
+    `--metadata=date:${today}`,
+    `--output=${OUTPUT_DIR}/review.docx`,
+    ...process.argv.slice(2),
+  ],
+  { stdio: "inherit" },
+);
+console.log(`Wrote ${OUTPUT_DIR}/review.docx`);

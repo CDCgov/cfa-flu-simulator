@@ -11,7 +11,8 @@ env = "pnpm"
 run = "vite build"
 env = "pnpm"
 
-# Generate the review DOCX from the live simulator UI.
+# Generate the review DOCX from the live simulator UI. Needs pandoc, and
+# `pnpm exec playwright install chromium` once.
 [tasks.review-doc]
 description = "Generate the review DOCX from the default vaccination scenario"
 run = "node scripts/review-doc.mjs"

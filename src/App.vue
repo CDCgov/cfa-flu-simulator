@@ -3,6 +3,7 @@ import { defineAsyncComponent, ref } from "vue";
 import { Button, Expander, Hint, SidebarLayout } from "cfasim-ui/components";
 import { provideParams } from "./composables/useParams";
 import { useHashRoute } from "./composables/useHashRoute";
+import UI_TEXT from "./config/ui-text.json";
 import FileMenu from "./components/FileMenu.vue";
 import ParamField from "./components/ParamField.vue";
 import PopulationSection from "./sections/PopulationSection.vue";
@@ -11,7 +12,7 @@ import VaccineSection from "./sections/VaccineSection.vue";
 import AntiviralsSection from "./sections/AntiviralsSection.vue";
 import CommunitySection from "./sections/CommunitySection.vue";
 import DownloadReportButton from "./components/DownloadReportButton.vue";
-import ResultsView, { type ResultsTab } from "./views/ResultsView.vue";
+import ResultsView, { RESULTS_TABS, type ResultsTab } from "./views/ResultsView.vue";
 
 // Lazy: the rendered docs are a sizeable chunk only the docs tab needs.
 const ModelDocsView = defineAsyncComponent(
@@ -26,11 +27,9 @@ function handleReset() {
   reset();
 }
 
-const tabs: { value: ResultsTab; label: string }[] = [
-  { value: "charts", label: "Incidence charts" },
-  { value: "summary", label: "Summary tables" },
-  { value: "model", label: "Model description" },
-];
+const tabs: { value: ResultsTab; label: string }[] = RESULTS_TABS.map(
+  (value) => ({ value, label: UI_TEXT.tabs[value] }),
+);
 const { tab, section, selectTab, selectSection } = useHashRoute();
 const aboutOpen = ref(false);
 const sidebarFooter = ref<HTMLElement | null>(null);
@@ -43,9 +42,8 @@ function revealAbout() {
 
 const gitCommit = __GIT_COMMIT__;
 const gitTag = __GIT_TAG__;
-const sourceUrl = __SOURCE_URL__;
-const contactEmail = __CONTACT_EMAIL__;
-const behindTheModelUrl = __BEHIND_THE_MODEL_URL__;
+const links = UI_TEXT.links;
+const sidebar = UI_TEXT.sidebar;
 
 function handleTabChange(value: string | undefined) {
   const match = tabs.find((candidate) => candidate.value === value);
@@ -59,17 +57,14 @@ function handleTabChange(value: string | undefined) {
       <FileMenu v-if="ready" @error="importError = $event" />
     </template>
     <template #sidebar>
-      <p class="sidebar-intro" data-review="sidebar-intro">
-        This simulator is designed to support preparedness by exploring how vaccination,
-        antiviral treatment, and changes in social contact may affect the magnitude and timing of an influenza pandemic.
-        It is most applicable for simulating large populations, in the tens of thousands or more. Results are
-        illustrative scenario comparisons and are not exact forecasts for any community.
+      <p class="sidebar-intro">
+        {{ sidebar.intro }}
 
         Hover over the
         <Hint text="" /> icons for more information about each parameter.
-        <template v-if="behindTheModelUrl">
+        <template v-if="links.behind_the_model">
           Read our
-          <a :href="behindTheModelUrl">Behind the Model</a> to learn more
+          <a :href="links.behind_the_model">Behind the Model</a> to learn more
           about the modeling methods.
         </template>
       </p>
@@ -80,15 +75,15 @@ function handleTabChange(value: string | undefined) {
         </p>
         <ParamField path="days" v-model="params.days" />
         <section class="sidebar-group" aria-labelledby="population-heading">
-          <h2 id="population-heading">Population</h2>
+          <h2 id="population-heading">{{ sidebar.groups.population.heading }}</h2>
           <PopulationSection />
         </section>
         <section class="sidebar-group" aria-labelledby="viral-heading">
-          <h2 id="viral-heading">Transmission and severity</h2>
+          <h2 id="viral-heading">{{ sidebar.groups.viral.heading }}</h2>
           <ViralSection />
         </section>
         <section class="sidebar-group">
-          <h2>Interventions</h2>
+          <h2>{{ sidebar.groups.interventions.heading }}</h2>
           <VaccineSection />
           <AntiviralsSection />
           <CommunitySection />
@@ -97,31 +92,27 @@ function handleTabChange(value: string | undefined) {
       <p v-else class="loading">Loading model…</p>
       <footer ref="sidebarFooter" class="sidebar-footer" @animationend="revealAbout">
         <Expander v-model:open="aboutOpen" label="About this app">
-          <p v-if="sourceUrl" class="about-line">
-            <a :href="sourceUrl" target="_blank" rel="noopener noreferrer">Source code</a>
+          <p class="about-line">
+            <a :href="links.source_code" target="_blank" rel="noopener noreferrer">Source code</a>
           </p>
           <p v-if="gitTag" class="about-line">Version: {{ gitTag }}</p>
           <p v-if="gitCommit" class="about-line">Commit: {{ gitCommit }}</p>
-          <p v-if="contactEmail" class="about-line">
+          <p class="about-line">
             Questions? Contact us:
-            <a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a>
+            <a :href="`mailto:${links.contact_email}`">{{ links.contact_email }}</a>
           </p>
         </Expander>
         <p class="about-line">
-          <a href="https://www.cdc.gov/other/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+          <a :href="links.privacy_policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
         </p>
       </footer>
     </template>
     <template #topbar-end>
       <DownloadReportButton v-if="ready" />
     </template>
-    <header v-if="tab === 'charts'" class="main-intro" data-review="main-intro">
-      <h1>CDC Pandemic Influenza Simulator</h1>
-      <p>
-        This interactive tool is designed to help public health decision-makers explore the potential impacts of
-        vaccination, antiviral treatment, and changes in social contact during a potential influenza pandemic. Results
-        are illustrative scenario comparisons and are not forecasts for any specific community.
-      </p>
+    <header v-if="tab === 'charts'" class="main-intro">
+      <h1>{{ UI_TEXT.title }}</h1>
+      <p>{{ UI_TEXT.intro }}</p>
     </header>
     <template v-if="ready">
       <!-- Results stay mounted under the docs tab (clipped, not removed):

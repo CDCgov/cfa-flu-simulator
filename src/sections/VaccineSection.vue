@@ -5,8 +5,10 @@ import MitigationSection from "../components/MitigationSection.vue";
 import ParamField from "../components/ParamField.vue";
 import { useParams } from "../composables/useParams";
 import { getField } from "../config/uiConfig";
+import UI_TEXT from "../config/ui-text.json";
 
 const { params } = useParams();
+const text = UI_TEXT.sidebar.groups.interventions;
 
 const dosesCfg = getField("vaccine_doses");
 const dosesOptions = (dosesCfg.options ?? []).map((o) => ({
@@ -73,10 +75,8 @@ const overall = computed(() => {
       <span class="ve__title">Effectiveness</span>
       <div class="ve__derived">
         <span class="ve__derived-label">
-          Vaccine effectiveness against symptomatic illness
-          <Hint
-            text="Proportional reduction in the probability of developing symptoms (not conditioned on infection). This is a combination of the two components below, and what vaccine effectiveness studies most often measure."
-          />
+          {{ text.ve_symptomatic_label }}
+          <Hint :text="text.ve_symptomatic_hint" />
         </span>
         <output class="ve__derived-value">
           <span v-for="dose in overall" :key="dose.label">

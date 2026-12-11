@@ -5,6 +5,7 @@ import ParamField from "../components/ParamField.vue";
 import MatrixInput from "../components/MatrixInput.vue";
 import { useParams } from "../composables/useParams";
 import { COMMUNITY_PRESETS } from "../config/presets";
+import UI_TEXT from "../config/ui-text.json";
 
 const { params } = useParams();
 </script>
@@ -19,7 +20,7 @@ const { params } = useParams();
     <ParamField path="community_duration" v-model="params.community_duration" />
     <PresetGroup
       :presets="COMMUNITY_PRESETS"
-      hint="Choose a preset or customize the contact reduction matrix"
+      :hint="UI_TEXT.sidebar.groups.interventions.contact_preset_hint"
       :start-open="false"
     >
       <MatrixInput
