@@ -94,6 +94,17 @@ run_serial = [
 ]
 git_hook = "pre-commit"
 
+# Enforce conventional commit messages, which drive changelogs
+[tasks.commit-msg]
+run = "node scripts/check-commit-msg.mjs"
+git_hook = "commit-msg"
+hide = true
+
+# Bump version, regenerate CHANGELOG.md, and offer to commit and tag.
+# An argument skips the bump prompt: plz release [major|minor|patch|x.y.z]
+[tasks.release]
+run = "node scripts/release.mjs"
+
 [tasks.parameters_table]
 description = "Regenerate the parameter values in docs/model.md"
 run_serial = [
