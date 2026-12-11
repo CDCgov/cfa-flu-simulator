@@ -78,6 +78,10 @@ run = "cargo run -p cfa-flu-simulator --bin update_snapshot"
 description = "Compare current output with committed fixtures"
 run = "uv run scripts/compare_snapshot_fixtures.py"
 
+[taskgroup.test.scripts]
+description = "Run the tests for the Python scripts"
+run = "uv run python -m unittest discover -s scripts"
+
 # Checks run before each commit
 [tasks.precommit]
 run_serial = [
@@ -85,6 +89,14 @@ run_serial = [
     "plz:format-check",
     "plz:clippy",
     "plz:test:run",
+    "plz:test:scripts",
     "plz:typecheck",
 ]
 git_hook = "pre-commit"
+
+[tasks.parameters_table]
+description = "Regenerate the parameter values in docs/model.md"
+run_serial = [
+    "uv run scripts/params_table.py",
+    "panache format docs/model.md",
+]

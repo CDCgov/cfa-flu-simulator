@@ -325,35 +325,235 @@ During the period $t_\mathrm{start} \leq t < t_\mathrm{start} + \Delta t_\mathrm
 
 See the base model description above.
 
-## References
+## Parameter values
 
-**PLACEHOLDER**: *This list of references will likely be replaced with a table of parameters.*
+### Population and influenza characteristics
 
-- Basic reproduction number
-    - [Biggerstaff et al. 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4169819/)
-- Latent period and infectious period
-    - [Chan et al. 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11986874/)
-    - [Cori et al. 2012](https://pubmed.ncbi.nlm.nih.gov/22939310/)
-    - [Prasad et al. 2023](https://doi.org/10.1073/pnas.2300590120)
-    - [Suess et al. 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3519848/)
-    - [Tuite et al. 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2817319/)
-- Symptomatic fraction and severity
-    - [Biddle et al. 2024](https://pubmed.ncbi.nlm.nih.gov/39602819/)
-    - [Prasad et al. 2023](https://doi.org/10.1073/pnas.2300590120)
-    - [Reed et al. 2015](https://doi.org/10.1371/journal.pone.0118369), which estimated hospitalization-fatality ratios of 0.5% to 6.8% for various age groups for the 2010/2011 through 2012/2013 seasons
-    - [Reed et al. 2009](https://doi.org/10.3201/eid1512.091413), which estimated a symptomatic-hospitalization ratio of 0.45% (0.16% to 1.2%) for the 2009 pandemic
-    - [Rolfes et al. 2018](https://doi.org/10.1111/irv.12486), which references Reed et al. 2009
-- Vaccination
-    - [Belongia et al. 2016](https://doi.org/10.1016/s1473-3099(16)00129-8)
-    - [Grijalva et al. 2024](https://doi.org/10.1001/jamanetworkopen.2024.46814)
-- Antiviral uptake and effectiveness
-    - [Biggerstaff et al. 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4610008/)
-    - [Frutos et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11576051/)
-    - [Mellis et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10678642/)
-    - [Morris et al. 2026](https://doi.org/10.64898/2026.09.10.26362674)
-    - [Muthuri et al. 2014](https://doi.org/10.1016/s2213-2600(14)70041-4)
-    - [Ng et al. 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2840043/)
-    - [Prasad et al. 2023](https://doi.org/10.1073/pnas.2300590120)
-    - [Uyeki et al. 2024](https://pubmed.ncbi.nlm.nih.gov/37983025/)
-- Changes in social contact
-    - [Qualls et al. 2017](http://dx.doi.org/10.15585/mmwr.rr6601a1)
+#### Simulation duration (days)
+
+- **Default:** 365
+- **Range:** 1–500
+- **Description:** Number of days simulated
+
+#### Population size
+
+- **Presets:** 330,000,000 (default); 10,000,000; 1,000,000
+- **Range:** ≥ 1
+- **Description:** The total number of people in the simulation
+
+#### Prior immunity
+
+- **Default:** 10%
+- **Range:** 0%–100%
+- **Description:** Proportion of the population that is immune at the start of the simulation and therefore unable to become infected during the simulated outbreak
+
+#### Initial infections per million population
+
+- **Default:** 3
+- **Range:** 0–1,000,000
+- **Description:** Number of people infected per million population at the start of the simulation
+
+#### Pandemic severity presets
+
+##### Low severity
+
+- **Basic reproduction number:** 1.5
+- **Symptomatic-hospitalization ratio:** Children: 0.4%; Adults: 0.7%
+- **Hospitalization-fatality ratio:** Children: 2%; Adults: 5.5%
+
+##### Moderate severity
+
+- **Basic reproduction number:** 1.8
+- **Symptomatic-hospitalization ratio:** Children: 0.5%; Adults: 0.9%
+- **Hospitalization-fatality ratio:** Children: 3.1%; Adults: 6.8%
+
+##### High severity
+
+- **Basic reproduction number:** 1.7
+- **Symptomatic-hospitalization ratio:** Children: 0.7%; Adults: 1.4%
+- **Hospitalization-fatality ratio:** Children: 4%; Adults: 8.4%
+
+##### Very high severity (default)
+
+- **Basic reproduction number:** 1.4
+- **Symptomatic-hospitalization ratio:** Children: 2%; Adults: 20%
+- **Hospitalization-fatality ratio:** Children: 7.5%; Adults: 7.5%
+
+#### Basic reproduction number
+
+- **Range:** 1.0–2.0
+- **Description:** Average number of people infected by one infectious person in a population with no prior immunity and no public health interventions
+
+#### Latent period (days)
+
+- **Default:** 1.5
+- **Range:** 0.5–2.5
+- **Description:** Average time from infection to becoming infectious
+
+#### Infectious period (days)
+
+- **Default:** 2.0
+- **Range:** 1–4.5
+- **Description:** Average time an infected person can transmit influenza
+
+#### Symptomatic fraction
+
+- **Default:** Children: 55%; Adults: 55%
+- **Range:** 30%–80%
+- **Description:** Proportion of infections that develop symptoms in the absence of interventions.
+  Symptomatic and asymptomatic infections are assumed to be equally infectious in the absence of interventions.
+
+#### Symptomatic-hospitalization ratio
+
+- **Range:** 0%–30%
+- **Description:** Proportion of symptomatic illnesses that result in hospitalization in the absence of interventions
+
+#### Hospitalization-fatality ratio
+
+- **Range:** 0%–15%
+- **Description:** Proportion of hospitalizations that result in death in the absence of interventions
+
+### Vaccination
+
+#### Number of doses
+
+- **Default:** One dose
+- **Range:** One dose, Two doses
+- **Description:** Choose a one-dose or two-dose vaccination schedule
+
+#### Start of vaccination campaign
+
+- **Default:** 100
+- **Range:** 0 to *Simulation duration (days)*
+- **Description:** Simulation day on which vaccine administration begins
+
+#### Total doses available
+
+- **Population presets:** 330 million: 165,000,000 (default); 10 million: 5,000,000; 1 million: 500,000
+- **Range:** 0 to *Population size*
+- **Description:** Total number of vaccine doses available during the simulation
+
+#### Administration rate
+
+- **Population presets:** 330 million: 3,300,000 (default); 10 million: 100,000; 1 million: 10,000
+- **Range:** 0 to *Population size* ÷ 10
+- **Description:** Maximum number of vaccine doses that can be administered per day
+
+#### Delay between doses (two-dose schedule only)
+
+- **Default:** 30
+- **Range:** 14 to *Simulation duration (days)*
+- **Description:** Time that a person must wait before receiving their second dose, in days
+
+#### Fraction of vaccinees who receive 2 doses (two-dose schedule only)
+
+- **Default:** 90%
+- **Range:** 0%–100%
+- **Description:** Of people who receive a first dose, the proportion that also receive a second dose
+
+#### Delay from dose to protection (days)
+
+- **Default:** 14
+- **Range:** 0–30
+- **Description:** Time from vaccination until protection (for both one-dose or two-dose schedule).
+  Individuals infected before the delay is complete have no protection from vaccination.
+
+#### Vaccine effectiveness against infection
+
+- **Default:** 20%
+- **Range:** Low: 0% to 33%; Typical: 33% to 66%; High: 66% to 100%
+- **Description:** Proportional reduction in the probability of becoming infected after vaccine protection develops
+
+#### Vaccine effectiveness for susceptibility (2nd dose) (two-dose schedule only)
+
+- **Default:** 60%
+- **Range:** Low: 0% to 33%; Typical: 33% to 66%; High: 66% to 100%
+- **Description:** Proportion of potential infections among the vaccine-protected that are averted, after the second dose
+
+#### Vaccine effectiveness against progression to symptomatic illness
+
+- **Default:** 65%
+- **Range:** Low: 0% to 33%; Typical: 33% to 66%; High: 66% to 100%
+- **Description:** Proportional reduction in the probability of developing symptoms among people who become infected after vaccine protection develops
+
+#### Effectiveness for symptomatic illness (2nd dose) (two-dose schedule only)
+
+- **Default:** 75%
+- **Range:** Low: 0% to 33%; Typical: 33% to 66%; High: 66% to 100%
+- **Description:** Proportion of symptomatic illness among the vaccine-protected that is averted, after the second dose
+
+#### Vaccine effectiveness against onward transmission
+
+- **Default:** 0%
+- **Range:** Low: 0% to 33%; Typical: 33% to 66%; High: 66% to 100%
+- **Description:** Proportional reduction in infectiousness among people who become infected after vaccine protection develops
+
+#### Vaccine effectiveness for onward transmission (2nd dose) (two-dose schedule only)
+
+- **Default:** 0%
+- **Range:** Low: 0% to 33%; Typical: 33% to 66%; High: 66% to 100%
+- **Description:** Proportion of onward transmissions among the vaccine-protected that are averted, after the second dose
+
+### Antiviral treatment
+
+#### Fraction of symptomatic illnesses that receive outpatient antivirals
+
+- **Default:** 10%
+- **Range:** 0%–100%
+- **Description:** Proportion of symptomatic illnesses that seek care, are prescribed outpatient antivirals, and complete the full treatment course
+
+#### Antiviral effectiveness against onward transmission
+
+- **Default:** 20%
+- **Range:** 0%–50%
+- **Description:** Proportional reduction in infectiousness among symptomatic people who receive outpatient antivirals and complete treatment.
+  The model does not explicitly incorporate the timing of antiviral treatment.
+
+#### Antiviral effectiveness against hospitalization
+
+- **Default:** 20%
+- **Range:** 0%–50%
+- **Description:** Proportional reduction in hospitalization risk among symptomatic people who receive outpatient antivirals and complete treatment.
+  The model does not explicitly incorporate the timing of antiviral treatment.
+
+#### Fraction of hospitalized patients that receive inpatient antivirals
+
+- **Default:** 100%
+- **Range:** 0%–100%
+- **Description:** Proportion of hospitalized patients that are prescribed inpatient antivirals and complete the full treatment course
+
+#### Antiviral effectiveness against death
+
+- **Default:** 20%
+- **Range:** 0%–100%
+- **Description:** Proportional reduction in death risk among hospitalized people who receive inpatient antivirals.
+  The model assumes that all deaths occur among hospitalized patients.
+
+### Changes in social contact
+
+#### Start day
+
+- **Default:** 60
+- **Range:** 0 to *Simulation duration (days)*
+- **Description:** First simulation day on which the change in contact rates takes effect
+
+#### Duration (days)
+
+- **Default:** 20
+- **Range:** 1 to *Simulation duration (days)* − *Start day*
+- **Description:** Number of days the change in contact rates remains in effect
+- **References:** [Qualls et al. (2017)](http://dx.doi.org/10.15585/mmwr.rr6601a1)
+
+#### Contact pattern presets
+
+- **Reduced child-child contact (default):** Child–child: 50%; Child–adult: 0%; Adult–adult: 0%
+- **Reduced adult-adult contact:** Child–child: 0%; Child–adult: 0%; Adult–adult: 50%
+- **All contacts reduced:** Child–child: 50%; Child–adult: 50%; Adult–adult: 50%
+
+#### Reduction in absolute contact rate
+
+- **Range:** -100% to 100%
+- **Description:** Proportional reduction in the absolute contact rate within or between the indicated age groups, relative to that pair's rate without the intervention.
+  A value of 50% halves that rate; -10% increases it by 10%; 0% leaves it unchanged.
+  Rates are not renormalized to preserve the total.
+  The same proportional change applies in both directions (e.g., child-to-adult and adult-to-child).

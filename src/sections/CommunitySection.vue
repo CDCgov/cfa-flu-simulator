@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import MitigationSection from "../components/MitigationSection.vue";
 import PresetGroup from "../components/PresetGroup.vue";
 import ParamField from "../components/ParamField.vue";
@@ -8,9 +7,6 @@ import { useParams } from "../composables/useParams";
 import { COMMUNITY_PRESETS } from "../config/presets";
 
 const { params } = useParams();
-const durationMax = computed(() =>
-  Math.max(1, params.days - params.community_start),
-);
 </script>
 
 <template>
@@ -19,16 +15,8 @@ const durationMax = computed(() =>
     :enabled="params.community_enabled"
     @update:enabled="params.community_enabled = $event"
   >
-    <ParamField
-      path="community_start"
-      v-model="params.community_start"
-      :max="params.days"
-    />
-    <ParamField
-      path="community_duration"
-      v-model="params.community_duration"
-      :max="durationMax"
-    />
+    <ParamField path="community_start" v-model="params.community_start" />
+    <ParamField path="community_duration" v-model="params.community_duration" />
     <PresetGroup
       :presets="COMMUNITY_PRESETS"
       hint="Choose a preset or customize the contact reduction matrix"
