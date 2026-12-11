@@ -368,7 +368,7 @@ See the base model description above.
 ##### Moderate severity
 
 - **Basic reproduction number:** 1.5
-- **Symptomatic-hospitalization ratio:** Children: 0.15%; Adults: 0.5%
+- **Symptomatic-hospitalization ratio:** Children: 0.2%; Adults: 0.5%
 - **Hospitalization-fatality ratio:** Children: 2%; Adults: 6%
 
 ##### High severity
@@ -442,7 +442,7 @@ See the base model description above.
 
 #### Total doses available
 
-- **Population presets:** 330 million: 250,000,000 (default); 10 million: 5,000,000; 1 million: 500,000
+- **Population presets:** 330 million: 250,000,000 (default); 10 million: 7,500,000; 1 million: 750,000
 - **Range:** 0 to *Population size*
 - **Description:** Total number of vaccine doses available during the simulation
 
@@ -511,7 +511,7 @@ See the base model description above.
 #### Antiviral effectiveness against onward transmission
 
 - **Default:** 10%
-- **Range:** Low: 0% to 5%; Typical: 5% to 20%; High: 20% to 50%
+- **Range:** Low: 0% to 5%; Medium: 5% to 20%; High: 20% to 50%
 - **Description:** Proportional reduction in infectiousness among symptomatic people who receive outpatient antivirals and complete treatment.
   The model does not explicitly incorporate the timing of antiviral treatment.
 - **References:** [Morris et al. (2026)](https://doi.org/10.64898/2026.09.10.26362674)
@@ -534,7 +534,7 @@ See the base model description above.
 #### Antiviral effectiveness against death
 
 - **Default:** 20%
-- **Range:** Low: 0% to 20%; Typical: 20% to 40%; High: 40% to 70%
+- **Range:** Low: 0% to 20%; Medium: 20% to 40%; High: 40% to 70%
 - **Description:** Proportional reduction in death risk among hospitalized people who receive inpatient antivirals.
   The model assumes that all deaths occur among hospitalized patients.
 - **References:** [Muthuri et al. (2014)](https://doi.org/10.1016/s2213-2600(14)70041-4), [Pott et al. (2025)](https://doi.org/10.1093/ofid/ofaf058), [Lewis et al. (2025)](https://doi.org/10.1093/cid/ciae584)
