@@ -31,9 +31,9 @@ default = ["Children", "Adults"]
 default = [0.25, 0.75]
 
 [contact_matrix]
-# child->child, adult->child, child->adult, adult->adult
+# child->child, child->adult, adult->child, adult->adult
 # manually written in model.md
-default = [5.0, 1.0, 4.0, 5.0]
+default = [5.0, 4.0, 1.0, 5.0]
 
 [inf_hosp_delay]
 default = 7.0
