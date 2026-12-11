@@ -32,6 +32,10 @@ run_parallel = ["plz:format-rust", "plz:format-md"]
 run = "vue-tsc --noEmit"
 env = "pnpm"
 
+[tasks.check-presets]
+description = "Check that every preset group inherits defaults"
+run = "node scripts/check-presets.mjs"
+
 # Format the Rust sources
 [tasks.format-rust]
 dir = "model"
@@ -81,6 +85,7 @@ run = "uv run python -m unittest discover -s scripts"
 # Checks run before each commit
 [tasks.precommit]
 run_serial = [
+    "plz:check-presets",
     "plz:format-check",
     "plz:clippy",
     "plz:test:run",
